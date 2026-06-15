@@ -1,0 +1,2908 @@
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  /Users/benjaminaunins/Desktop/FINAL TESIS/Tesis FINAL M1 MCW/Resultados_04a_Baseline_VW.log
+  log type:  text
+ opened on:  15 Jun 2026, 13:16:30
+
+. 
+. di "04a: BASELINE SIN PCA (sin control)"
+04a: BASELINE SIN PCA (sin control)
+
+. di "Fecha de ejecución: $S_DATE $S_TIME"
+Fecha de ejecución: 15 Jun 2026 13:16:30
+
+. 
+. *CONSTRUIR GRUPOS BALANCEADOS
+. 
+. di "*** PARTE 1: Construir grupos balanceados ***"
+*** PARTE 1: Construir grupos balanceados ***
+
+. di ""
+
+
+. 
+. use "${root}/Dataset_Empresas_S&P_con_Ticker_y_AIIE.dta", clear
+
+. duplicates drop ticker, force
+
+Duplicates in terms of ticker
+
+(16 observations deleted)
+
+. 
+. keep if inlist(gics_sector, "Consumer Discretionary", "Industrials", ///
+>     "Information Technology", "Materials")
+(282 observations deleted)
+
+. 
+. gen ticker_v = lower(ticker)
+
+. replace ticker_v = subinstr(ticker_v, "-", "", .)
+(0 real changes made)
+
+. replace ticker_v = subinstr(ticker_v, ".", "", .)
+(0 real changes made)
+
+. 
+. bysort gics_sector: egen p25_aiie = pctile(aiie), p(25)
+
+. bysort gics_sector: egen p75_aiie = pctile(aiie), p(75)
+
+. 
+. gen grupo = ""
+(220 missing values generated)
+
+. replace grupo = "alto" if aiie >= p75_aiie
+variable grupo was str1 now str4
+(67 real changes made)
+
+. replace grupo = "bajo" if aiie <= p25_aiie
+(64 real changes made)
+
+. 
+. gen selec = 0
+
+. 
+. count if gics_sector == "Consumer Discretionary" & grupo == "alto"
+  16
+
+. local n_cd_alto = r(N)
+
+. count if gics_sector == "Consumer Discretionary" & grupo == "bajo"
+  15
+
+. local n_cd_bajo = r(N)
+
+. local n_cd = min(`n_cd_alto', `n_cd_bajo')
+
+. 
+. count if gics_sector == "Industrials" & grupo == "alto"
+  25
+
+. local n_ind_alto = r(N)
+
+. count if gics_sector == "Industrials" & grupo == "bajo"
+  21
+
+. local n_ind_bajo = r(N)
+
+. local n_ind = min(`n_ind_alto', `n_ind_bajo')
+
+. 
+. count if gics_sector == "Information Technology" & grupo == "alto"
+  17
+
+. local n_it_alto = r(N)
+
+. count if gics_sector == "Information Technology" & grupo == "bajo"
+  21
+
+. local n_it_bajo = r(N)
+
+. local n_it = min(`n_it_alto', `n_it_bajo')
+
+. 
+. count if gics_sector == "Materials" & grupo == "alto"
+  9
+
+. local n_mat_alto = r(N)
+
+. count if gics_sector == "Materials" & grupo == "bajo"
+  7
+
+. local n_mat_bajo = r(N)
+
+. local n_mat = min(`n_mat_alto', `n_mat_bajo')
+
+. 
+. di "Consumer Discretionary: `n_cd' por lado"
+Consumer Discretionary: 15 por lado
+
+. di "Industrials: `n_ind' por lado"
+Industrials: 21 por lado
+
+. di "Information Technology: `n_it' por lado"
+Information Technology: 17 por lado
+
+. di "Materials: `n_mat' por lado"
+Materials: 7 por lado
+
+. 
+. gsort gics_sector -aiie
+
+. bysort gics_sector: gen rank_desc = _n if grupo == "alto"
+(153 missing values generated)
+
+. 
+. sort gics_sector aiie
+
+. bysort gics_sector: gen rank_asc = _n if grupo == "bajo"
+(156 missing values generated)
+
+. 
+. replace selec = 1 if gics_sector == "Consumer Discretionary" & grupo == "alto" & rank_desc <= `n_cd'
+(15 real changes made)
+
+. replace selec = 1 if gics_sector == "Consumer Discretionary" & grupo == "bajo" & rank_asc <= `n_cd'
+(15 real changes made)
+
+. replace selec = 1 if gics_sector == "Industrials" & grupo == "alto" & rank_desc <= `n_ind'
+(21 real changes made)
+
+. replace selec = 1 if gics_sector == "Industrials" & grupo == "bajo" & rank_asc <= `n_ind'
+(21 real changes made)
+
+. replace selec = 1 if gics_sector == "Information Technology" & grupo == "alto" & rank_desc <= `n_it'
+(17 real changes made)
+
+. replace selec = 1 if gics_sector == "Information Technology" & grupo == "bajo" & rank_asc <= `n_it'
+(17 real changes made)
+
+. replace selec = 1 if gics_sector == "Materials" & grupo == "alto" & rank_desc <= `n_mat'
+(7 real changes made)
+
+. replace selec = 1 if gics_sector == "Materials" & grupo == "bajo" & rank_asc <= `n_mat'
+(7 real changes made)
+
+. 
+. drop rank_desc rank_asc
+
+. 
+. keep if selec == 1
+(100 observations deleted)
+
+. keep ticker_v grupo gics_sector aiie
+
+. 
+. di ""
+
+
+. di "Grupo alto: "
+Grupo alto: 
+
+. count if grupo == "alto"
+  60
+
+. di "Grupo bajo: "
+Grupo bajo: 
+
+. count if grupo == "bajo"
+  60
+
+. di ""
+
+
+. tab gics_sector grupo
+
+                      |         grupo
+          gics_sector |      alto       bajo |     Total
+----------------------+----------------------+----------
+Consumer Discretion.. |        15         15 |        30 
+          Industrials |        21         21 |        42 
+Information Technol.. |        17         17 |        34 
+            Materials |         7          7 |        14 
+----------------------+----------------------+----------
+                Total |        60         60 |       120 
+
+
+. 
+. levelsof ticker_v if grupo == "alto", local(L_alto) clean
+adbe adp adsk amzn apd axon ba bby br cdns chrw crm crwd ctva dash ddog ebay efx expd fdx fico ftv gen grmn hd hubb ibkr iff intu jbht ldos lin low lyb mhk mmm mos msft noc now odfl orcl orly pcar pltr poo
+> l ptc rost rtx sndk snps tjx tsco txt tyl uber ulta ups vrsk wsm
+
+. levelsof ticker_v if grupo == "bajo", local(L_bajo) clean
+abnb alle amat amd aph bkng bldr ccl cmg cprt csx dov dpz dri expe fast fcx fslr gd glw hii hlt hwm intc j jci klac lrcx lvs mar mcd mgm mlm mu nem nsc nue nvda nxpi on payc payx pwr qcom rol rsg sbux stld
+>  sw swks ter tt txn unp vlto vmc wm wynn yum zbra
+
+. 
+. tempfile groupinfo
+
+. save `groupinfo', replace
+(note: file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.000001 not found)
+file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.000001 saved
+
+. 
+. *CARGAR RETORNOS
+. 
+. di ""
+
+
+. di "*** PARTE 2: Cargar retornos ***"
+*** PARTE 2: Cargar retornos ***
+
+. 
+. import delimited "${root}/Retornos_S&P.csv", clear varnames(1)
+(502 vars, 14117 obs)
+
+. 
+. gen double fecha = date(date, "YMD")
+
+. if fecha[1] == . {
+.     replace fecha = date(date, "DMY")
+. }
+
+. format fecha %td
+
+. drop date
+
+. order fecha
+
+. 
+. ds fecha, not
+amat   alle   awk    bsx    br     carr   cmg    fang   dlr    fe     fisv   eme    doc    gddy   jpm    ivz    l      maa    noc    nflx   o      q      phm    luv    tgt    tdg    ual    yum
+aig    amcr   amt    adm    bkr    ctsh   chtr   dash   stz    el     f      fast   hca    gnrc   key    keys   mas    mchp   nclh   payc   pg     rl     pfe    syf    sjm    vtr    vrtx   wtw
+apo    aph    akam   anet   bac    cfg    cdns   d      dow    ftnt   ew     gild   hst    gen    irm    jbl    lulu   mtd    pkg    nee    rjf    rost   rok    crm    sw     txt    tpl    xel
+abnb   abbv   goog   bldr   bro    c      clx    cpay   dva    fslr   ess    ben    holx   hsy    iex    kkr    len    meta   odfl   nvr    rf     ppl    pfg    solv   tpr    vtrs   tsn    wst
+alb    afl    bxp    avgo   avb    coin   cbre   cprt   dell   eog    fitb   ftv    foxa   fox    itw    hii    mtb    mtch   nxpi   pcar   pnw    dgx    sre    trgp   stt    vici   ups    wy
+ame    acn    app    ares   bx     chrw   cof    cmi    dpz    fico   exe    hwm    hal    gd     kvue   ibkr   met    lii    ndsn   nrg    rvty   pnc    ste    txn    tel    vmc    vrsn   wsm
+amgn   aapl   adp    azo    avy    cms    cvx    coo    dte    emr    es     gpc    hig    ice    idxx   podd   mmc    lw     psky   mos    pld    regn   ttwo   spg    sna    vz     vrsk   zbra
+axp    aep    aiz    bby    ato    cnc    cop    csx    etn    eqt    ea     gehc   it     ibm    intu   kmb    lvs    lmt    ndaq   nwsa   rmd    pnr    tmus   sbac   smci   vlo    unp    xyl
+a      amp    adsk   bfb    crl    schw   chd    duk    day    fis    fds    gs     hpq    jbht   iff    lrcx   ma     mkc    msci   nsc    psx    rop    sols   stx    trmb   gww    unh    wbd
+lnt    mmm    tech   bkng   ci     ccl    ctas   ctva   csgp   xom    ecl    hpe    hlt    kmi    jci    ip     tap    mck    omc    otis   psa    pool   ter    swk    v      ttd    usb    zts
+aos    algn   bmy    xyz    cmcsa  cinf   cl     cost   dal    eqr    eix    hsic   hum    incy   invh   mpc    mnst   mdlz   pltr   ms     pcg    pm     syy    sndk   ulta   vst    tmo    dis
+all    aon    blk    ball   csco   cnp    cor    dvn    ctra   eqix   expd   ge     hon    ir     klac   mdt    lin    ldos   nke    nue    rol    pwr    tsla   so     uhs    vlto   tfc    zbh
+adi    aes    acgl   t      cme    ko     dg     dri    de     eg     erie   has    gpn    jkhy   j      mlm    lyb    msft   nem    oxy    qcom   rtx    stld   rcl    udr    tjx    wmb    wfc
+amd    adbe   axon   bdx    ed     cat    dd     cvs    ceg    evrg   frt    hrl    hban   kim    intc   mrk    lyv    mcd    msi    panw   reg    pru    slb    sbux   tyl    uber   well   wynn
+amzn   apd    bk     bax    cpb    cah    glw    dxcm   crwd   exr    expe   hubb   fcx    kdp    lh     lly    mgm    nvda   nws    mco    rsg    hood   swks   shw    wab    uri    wat    wday
+apa    googl  ba     biib   cboe   cdw    dltr   dhr    ddog   ffiv   efx    hd     grmn   iqv    khc    mpwr   mrna   ni     orcl   orly   pep    pgr    snps   spgi   tsco   trv    wec
+abt    mo     aptv   bg     cb     cpt    dov    cci    epam   exc    elv    gl     gis    isrg   lhx    moh    mar    ntap   oke    ph     peg    ppg    tdy    syk    tt     wrb    wm
+are    aee    brkb   ajg    cag    cf     dhi    deck   fdx    etr    ebay   gm     gev    kr     jnj    low    mu     on     ntrs   payx   ptc    pypl   now    trow   wmt    tko    wdc
+
+. destring `r(varlist)', replace force
+amat already numeric; no replace
+aig already numeric; no replace
+apo already numeric; no replace
+abnb already numeric; no replace
+alb already numeric; no replace
+ame already numeric; no replace
+amgn already numeric; no replace
+axp already numeric; no replace
+a already numeric; no replace
+lnt already numeric; no replace
+aos already numeric; no replace
+all already numeric; no replace
+adi already numeric; no replace
+amd already numeric; no replace
+amzn already numeric; no replace
+apa already numeric; no replace
+abt already numeric; no replace
+are already numeric; no replace
+alle already numeric; no replace
+amcr already numeric; no replace
+aph already numeric; no replace
+abbv already numeric; no replace
+afl already numeric; no replace
+acn already numeric; no replace
+aapl already numeric; no replace
+aep already numeric; no replace
+amp already numeric; no replace
+mmm already numeric; no replace
+algn already numeric; no replace
+aon already numeric; no replace
+aes already numeric; no replace
+adbe already numeric; no replace
+apd already numeric; no replace
+googl already numeric; no replace
+mo already numeric; no replace
+aee already numeric; no replace
+awk already numeric; no replace
+amt already numeric; no replace
+akam already numeric; no replace
+goog already numeric; no replace
+bxp already numeric; no replace
+app already numeric; no replace
+adp already numeric; no replace
+aiz already numeric; no replace
+adsk already numeric; no replace
+tech already numeric; no replace
+bmy already numeric; no replace
+blk already numeric; no replace
+acgl already numeric; no replace
+axon already numeric; no replace
+bk already numeric; no replace
+ba already numeric; no replace
+aptv already numeric; no replace
+brkb already numeric; no replace
+bsx already numeric; no replace
+adm already numeric; no replace
+anet already numeric; no replace
+bldr already numeric; no replace
+avgo already numeric; no replace
+ares already numeric; no replace
+azo already numeric; no replace
+bby already numeric; no replace
+bfb already numeric; no replace
+bkng already numeric; no replace
+xyz already numeric; no replace
+ball already numeric; no replace
+t already numeric; no replace
+bdx already numeric; no replace
+bax already numeric; no replace
+biib already numeric; no replace
+bg already numeric; no replace
+ajg already numeric; no replace
+br already numeric; no replace
+bkr already numeric; no replace
+bac already numeric; no replace
+bro already numeric; no replace
+avb already numeric; no replace
+bx already numeric; no replace
+avy already numeric; no replace
+ato already numeric; no replace
+crl already numeric; no replace
+ci already numeric; no replace
+cmcsa already numeric; no replace
+csco already numeric; no replace
+cme already numeric; no replace
+ed already numeric; no replace
+cpb already numeric; no replace
+cboe already numeric; no replace
+cb already numeric; no replace
+cag already numeric; no replace
+carr already numeric; no replace
+ctsh already numeric; no replace
+cfg already numeric; no replace
+c already numeric; no replace
+coin already numeric; no replace
+chrw already numeric; no replace
+cms already numeric; no replace
+cnc already numeric; no replace
+schw already numeric; no replace
+ccl already numeric; no replace
+cinf already numeric; no replace
+cnp already numeric; no replace
+ko already numeric; no replace
+cat already numeric; no replace
+cah already numeric; no replace
+cdw already numeric; no replace
+cpt already numeric; no replace
+cf already numeric; no replace
+cmg already numeric; no replace
+chtr already numeric; no replace
+cdns already numeric; no replace
+clx already numeric; no replace
+cbre already numeric; no replace
+cof already numeric; no replace
+cvx already numeric; no replace
+cop already numeric; no replace
+chd already numeric; no replace
+ctas already numeric; no replace
+cl already numeric; no replace
+cor already numeric; no replace
+dg already numeric; no replace
+dd already numeric; no replace
+glw already numeric; no replace
+dltr already numeric; no replace
+dov already numeric; no replace
+dhi already numeric; no replace
+fang already numeric; no replace
+dash already numeric; no replace
+d already numeric; no replace
+cpay already numeric; no replace
+cprt already numeric; no replace
+cmi already numeric; no replace
+coo already numeric; no replace
+csx already numeric; no replace
+duk already numeric; no replace
+ctva already numeric; no replace
+cost already numeric; no replace
+dvn already numeric; no replace
+dri already numeric; no replace
+cvs already numeric; no replace
+dxcm already numeric; no replace
+dhr already numeric; no replace
+cci already numeric; no replace
+deck already numeric; no replace
+dlr already numeric; no replace
+stz already numeric; no replace
+dow already numeric; no replace
+dva already numeric; no replace
+dell already numeric; no replace
+dpz already numeric; no replace
+dte already numeric; no replace
+etn already numeric; no replace
+day already numeric; no replace
+csgp already numeric; no replace
+dal already numeric; no replace
+ctra already numeric; no replace
+de already numeric; no replace
+ceg already numeric; no replace
+crwd already numeric; no replace
+ddog already numeric; no replace
+epam already numeric; no replace
+fdx already numeric; no replace
+fe already numeric; no replace
+el already numeric; no replace
+ftnt already numeric; no replace
+fslr already numeric; no replace
+eog already numeric; no replace
+fico already numeric; no replace
+emr already numeric; no replace
+eqt already numeric; no replace
+fis already numeric; no replace
+xom already numeric; no replace
+eqr already numeric; no replace
+eqix already numeric; no replace
+eg already numeric; no replace
+evrg already numeric; no replace
+exr already numeric; no replace
+ffiv already numeric; no replace
+exc already numeric; no replace
+etr already numeric; no replace
+fisv already numeric; no replace
+f already numeric; no replace
+ew already numeric; no replace
+ess already numeric; no replace
+fitb already numeric; no replace
+exe already numeric; no replace
+es already numeric; no replace
+ea already numeric; no replace
+fds already numeric; no replace
+ecl already numeric; no replace
+eix already numeric; no replace
+expd already numeric; no replace
+erie already numeric; no replace
+frt already numeric; no replace
+expe already numeric; no replace
+efx already numeric; no replace
+elv already numeric; no replace
+ebay already numeric; no replace
+eme already numeric; no replace
+fast already numeric; no replace
+gild already numeric; no replace
+ben already numeric; no replace
+ftv already numeric; no replace
+hwm already numeric; no replace
+gpc already numeric; no replace
+gehc already numeric; no replace
+gs already numeric; no replace
+hpe already numeric; no replace
+hsic already numeric; no replace
+ge already numeric; no replace
+has already numeric; no replace
+hrl already numeric; no replace
+hubb already numeric; no replace
+hd already numeric; no replace
+gl already numeric; no replace
+gm already numeric; no replace
+doc already numeric; no replace
+hca already numeric; no replace
+hst already numeric; no replace
+holx already numeric; no replace
+foxa already numeric; no replace
+hal already numeric; no replace
+hig already numeric; no replace
+it already numeric; no replace
+hpq already numeric; no replace
+hlt already numeric; no replace
+hum already numeric; no replace
+hon already numeric; no replace
+gpn already numeric; no replace
+hban already numeric; no replace
+fcx already numeric; no replace
+grmn already numeric; no replace
+gis already numeric; no replace
+gev already numeric; no replace
+gddy already numeric; no replace
+gnrc already numeric; no replace
+gen already numeric; no replace
+hsy already numeric; no replace
+fox already numeric; no replace
+gd already numeric; no replace
+ice already numeric; no replace
+ibm already numeric; no replace
+jbht already numeric; no replace
+kmi already numeric; no replace
+incy already numeric; no replace
+ir already numeric; no replace
+jkhy already numeric; no replace
+kim already numeric; no replace
+kdp already numeric; no replace
+iqv already numeric; no replace
+isrg already numeric; no replace
+kr already numeric; no replace
+jpm already numeric; no replace
+key already numeric; no replace
+irm already numeric; no replace
+iex already numeric; no replace
+itw already numeric; no replace
+kvue already numeric; no replace
+idxx already numeric; no replace
+intu already numeric; no replace
+iff already numeric; no replace
+jci already numeric; no replace
+invh already numeric; no replace
+klac already numeric; no replace
+j already numeric; no replace
+intc already numeric; no replace
+lh already numeric; no replace
+khc already numeric; no replace
+lhx already numeric; no replace
+jnj already numeric; no replace
+ivz already numeric; no replace
+keys already numeric; no replace
+jbl already numeric; no replace
+kkr already numeric; no replace
+hii already numeric; no replace
+ibkr already numeric; no replace
+podd already numeric; no replace
+kmb already numeric; no replace
+lrcx already numeric; no replace
+ip already numeric; no replace
+mpc already numeric; no replace
+mdt already numeric; no replace
+mlm already numeric; no replace
+mrk already numeric; no replace
+lly already numeric; no replace
+mpwr already numeric; no replace
+moh already numeric; no replace
+low already numeric; no replace
+l already numeric; no replace
+mas already numeric; no replace
+lulu already numeric; no replace
+len already numeric; no replace
+mtb already numeric; no replace
+met already numeric; no replace
+mmc already numeric; no replace
+lvs already numeric; no replace
+ma already numeric; no replace
+tap already numeric; no replace
+mnst already numeric; no replace
+lin already numeric; no replace
+lyb already numeric; no replace
+lyv already numeric; no replace
+mgm already numeric; no replace
+mrna already numeric; no replace
+mar already numeric; no replace
+mu already numeric; no replace
+maa already numeric; no replace
+mchp already numeric; no replace
+mtd already numeric; no replace
+meta already numeric; no replace
+mtch already numeric; no replace
+lii already numeric; no replace
+lw already numeric; no replace
+lmt already numeric; no replace
+mkc already numeric; no replace
+mck already numeric; no replace
+mdlz already numeric; no replace
+ldos already numeric; no replace
+msft already numeric; no replace
+mcd already numeric; no replace
+nvda already numeric; no replace
+ni already numeric; no replace
+ntap already numeric; no replace
+on already numeric; no replace
+noc already numeric; no replace
+nclh already numeric; no replace
+pkg already numeric; no replace
+odfl already numeric; no replace
+nxpi already numeric; no replace
+ndsn already numeric; no replace
+psky already numeric; no replace
+ndaq already numeric; no replace
+msci already numeric; no replace
+omc already numeric; no replace
+pltr already numeric; no replace
+nke already numeric; no replace
+nem already numeric; no replace
+msi already numeric; no replace
+nws already numeric; no replace
+orcl already numeric; no replace
+oke already numeric; no replace
+ntrs already numeric; no replace
+nflx already numeric; no replace
+payc already numeric; no replace
+nee already numeric; no replace
+nvr already numeric; no replace
+pcar already numeric; no replace
+nrg already numeric; no replace
+mos already numeric; no replace
+nwsa already numeric; no replace
+nsc already numeric; no replace
+otis already numeric; no replace
+ms already numeric; no replace
+nue already numeric; no replace
+oxy already numeric; no replace
+panw already numeric; no replace
+mco already numeric; no replace
+orly already numeric; no replace
+ph already numeric; no replace
+payx already numeric; no replace
+o already numeric; no replace
+pg already numeric; no replace
+rjf already numeric; no replace
+rf already numeric; no replace
+pnw already numeric; no replace
+rvty already numeric; no replace
+pld already numeric; no replace
+rmd already numeric; no replace
+psx already numeric; no replace
+psa already numeric; no replace
+pcg already numeric; no replace
+rol already numeric; no replace
+qcom already numeric; no replace
+reg already numeric; no replace
+rsg already numeric; no replace
+pep already numeric; no replace
+peg already numeric; no replace
+ptc already numeric; no replace
+q already numeric; no replace
+rl already numeric; no replace
+rost already numeric; no replace
+ppl already numeric; no replace
+dgx already numeric; no replace
+pnc already numeric; no replace
+regn already numeric; no replace
+pnr already numeric; no replace
+rop already numeric; no replace
+pool already numeric; no replace
+pm already numeric; no replace
+pwr already numeric; no replace
+rtx already numeric; no replace
+pru already numeric; no replace
+hood already numeric; no replace
+pgr already numeric; no replace
+ppg already numeric; no replace
+pypl already numeric; no replace
+phm already numeric; no replace
+pfe already numeric; no replace
+rok already numeric; no replace
+pfg already numeric; no replace
+sre already numeric; no replace
+ste already numeric; no replace
+ttwo already numeric; no replace
+tmus already numeric; no replace
+sols already numeric; no replace
+ter already numeric; no replace
+syy already numeric; no replace
+tsla already numeric; no replace
+stld already numeric; no replace
+slb already numeric; no replace
+swks already numeric; no replace
+snps already numeric; no replace
+tdy already numeric; no replace
+now already numeric; no replace
+luv already numeric; no replace
+syf already numeric; no replace
+crm already numeric; no replace
+solv already numeric; no replace
+trgp already numeric; no replace
+txn already numeric; no replace
+spg already numeric; no replace
+sbac already numeric; no replace
+stx already numeric; no replace
+swk already numeric; no replace
+sndk already numeric; no replace
+so already numeric; no replace
+rcl already numeric; no replace
+sbux already numeric; no replace
+shw already numeric; no replace
+spgi already numeric; no replace
+syk already numeric; no replace
+trow already numeric; no replace
+tgt already numeric; no replace
+sjm already numeric; no replace
+sw already numeric; no replace
+tpr already numeric; no replace
+stt already numeric; no replace
+tel already numeric; no replace
+sna already numeric; no replace
+smci already numeric; no replace
+trmb already numeric; no replace
+v already numeric; no replace
+ulta already numeric; no replace
+uhs already numeric; no replace
+udr already numeric; no replace
+tyl already numeric; no replace
+wab already numeric; no replace
+tsco already numeric; no replace
+tt already numeric; no replace
+wmt already numeric; no replace
+tdg already numeric; no replace
+vtr already numeric; no replace
+txt already numeric; no replace
+vtrs already numeric; no replace
+vici already numeric; no replace
+vmc already numeric; no replace
+vz already numeric; no replace
+vlo already numeric; no replace
+gww already numeric; no replace
+ttd already numeric; no replace
+vst already numeric; no replace
+vlto already numeric; no replace
+tjx already numeric; no replace
+uber already numeric; no replace
+uri already numeric; no replace
+trv already numeric; no replace
+wrb already numeric; no replace
+tko already numeric; no replace
+ual already numeric; no replace
+vrtx already numeric; no replace
+tpl already numeric; no replace
+tsn already numeric; no replace
+ups already numeric; no replace
+vrsn already numeric; no replace
+vrsk already numeric; no replace
+unp already numeric; no replace
+unh already numeric; no replace
+usb already numeric; no replace
+tmo already numeric; no replace
+tfc already numeric; no replace
+wmb already numeric; no replace
+well already numeric; no replace
+wat already numeric; no replace
+wec already numeric; no replace
+wm already numeric; no replace
+wdc already numeric; no replace
+yum already numeric; no replace
+wtw already numeric; no replace
+xel already numeric; no replace
+wst already numeric; no replace
+wy already numeric; no replace
+wsm already numeric; no replace
+zbra already numeric; no replace
+xyl already numeric; no replace
+wbd already numeric; no replace
+zts already numeric; no replace
+dis already numeric; no replace
+zbh already numeric; no replace
+wfc already numeric; no replace
+wynn already numeric; no replace
+wday already numeric; no replace
+
+. 
+. tempfile returns_all
+
+. save `returns_all', replace
+(note: file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.000002 not found)
+file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.000002 saved
+
+. 
+. di "Retornos cargados. Obs totales: " _N
+Retornos cargados. Obs totales: 14117
+
+. 
+. *CARGAR Y PREPARAR SHOCKS
+. 
+. di ""
+
+
+. di "*** PARTE 3: Cargar shocks ***"
+*** PARTE 3: Cargar shocks ***
+
+. 
+. preserve
+
+.     import delimited "${root}/FOMC_Bauer_Swanson.csv", clear varnames(1)
+(23 vars, 361 obs)
+
+.     
+.     ds date, not
+time         ff1          ed1          ed3          sp500        tnote02      tnote10      mps          nfp_surp     sp500_3m     bcom_3m
+unscheduled  ff2          ed2          ed4          sp500emini   tnote05      tbond        mps_orth     nfp_12m      slope_3m     tr_skew
+
+.     foreach v of varlist `r(varlist)' {
+  2.         capture {
+  3.             replace `v' = subinstr(`v', ",", ".", .)
+  4.             destring `v', replace force
+  5.         }
+  6.     }
+
+.     
+.     gen fecha = date(date, "YMD")
+
+.     format fecha %td
+
+.     
+.     keep fecha mps mps_orth unscheduled
+
+.     rename mps Shock_FOMC_raw
+
+.     rename mps_orth Shock_FOMC_orth
+
+.     
+.     gen byte es_fomc = 1
+
+.     gen byte es_fomc_scheduled = (!missing(Shock_FOMC_orth) & unscheduled == 0)
+
+.     
+.     sort fecha
+
+.     by fecha: keep if _n == 1
+(7 observations deleted)
+
+.     
+.     tempfile fomc
+
+.     save `fomc', replace
+(note: file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.000004 not found)
+file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.000004 saved
+
+.     di "FOMC cargado: " _N " fechas"
+FOMC cargado: 354 fechas
+
+. restore
+
+. 
+. preserve
+
+.     use "${root}/Shocks_GPR.dta", clear
+
+.     rename date fecha
+
+.     keep fecha diff_GPR
+
+.     rename diff_GPR Shock_GPR
+
+.     
+.     sort fecha
+
+.     by fecha: keep if _n == 1
+(0 observations deleted)
+
+.     
+.     tempfile gpr
+
+.     save `gpr', replace
+(note: file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.000006 not found)
+file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.000006 saved
+
+.     di "GPR cargado: " _N " fechas"
+GPR cargado: 8652 fechas
+
+. restore
+
+. 
+. preserve
+
+.     import delimited "${root}/All_Daily_Policy_Data.csv", clear varnames(1)
+(4 vars, 15055 obs)
+
+.     
+.     capture destring day month year daily_policy_index, replace force
+
+.     
+.     gen fecha = mdy(month, day, year)
+
+.     format fecha %td
+
+.     
+.     sort fecha
+
+.     gen Shock_EPU = daily_policy_index - daily_policy_index[_n-1]
+(1 missing value generated)
+
+.     
+.     keep fecha Shock_EPU
+
+.     drop if missing(fecha)
+(0 observations deleted)
+
+.     
+.     sort fecha
+
+.     by fecha: keep if _n == 1
+(0 observations deleted)
+
+.     
+.     tempfile epu
+
+.     save `epu', replace
+(note: file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.000008 not found)
+file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.000008 saved
+
+.     di "EPU cargado: " _N " fechas"
+EPU cargado: 15055 fechas
+
+. restore
+
+. 
+. preserve
+
+.     import delimited "/Users/benjaminaunins/Desktop/FINAL TESIS/Tesis FINAL M1 MCW/NFP PROXY SHOCK.csv", clear varnames(1)
+(6 vars, 286 obs)
+
+.     
+. 
+.     gen fecha = date(release_date, "YMD")
+
+.     format fecha %td
+
+.     drop release_date
+
+.     
+.     capture rename shock_nfp      Shock_NFP
+
+.     capture rename shock_nfp_norm Shock_NFP_norm
+
+.     capture rename Shock_Nfp      Shock_NFP
+
+.     capture rename Shock_Nfp_Norm Shock_NFP_norm
+
+.     
+.     keep fecha Shock_NFP Shock_NFP_norm
+
+.     
+.     drop if missing(Shock_NFP)
+(2 observations deleted)
+
+.     
+.     sort fecha
+
+.     by fecha: keep if _n == 1
+(0 observations deleted)
+
+.     
+.     tempfile nfp
+
+.     save `nfp', replace
+(note: file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.00000a not found)
+file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.00000a saved
+
+.     di "NFP cargado: " _N " fechas de release"
+NFP cargado: 284 fechas de release
+
+. restore
+
+. 
+. preserve
+
+.     import delimited "/Users/benjaminaunins/Desktop/FINAL TESIS/Tesis FINAL M1 MCW/ANFCI_weekly.csv", clear varnames(1)
+(2 vars, 1318 obs)
+
+.     
+.     gen fecha = date(date, "YMD")
+
+.     format fecha %td
+
+.     drop date
+
+.     
+.     sort fecha
+
+.     gen Shock_ANFCI = anfci - anfci[_n-1]
+(1 missing value generated)
+
+.     
+.     keep fecha Shock_ANFCI
+
+.     drop if missing(Shock_ANFCI)
+(1 observation deleted)
+
+.     
+.     sort fecha
+
+.     by fecha: keep if _n == 1
+(0 observations deleted)
+
+.     
+.     tempfile anfci
+
+.     save `anfci', replace
+(note: file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.00000c not found)
+file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.00000c saved
+
+.     di "ANFCI cargado: " _N " fechas"
+ANFCI cargado: 1317 fechas
+
+. restore
+
+. 
+. preserve
+
+.         import delimited "/Users/benjaminaunins/Desktop/FINAL TESIS/Tesis FINAL M1 MCW/VIX_daily.csv", clear varnames(nonames) rowrange(4:)
+(6 vars, 6355 obs)
+
+.         rename v1 fecha_str
+
+.         rename v2 VIX_close
+
+.     
+.     
+.     gen fecha = date(fecha_str, "YMD")
+
+.     format fecha %td
+
+.     drop if missing(fecha)
+(0 observations deleted)
+
+.     
+.     destring VIX_close, replace force
+VIX_close already numeric; no replace
+
+.     
+.     sort fecha
+
+.     gen Shock_VIX = VIX_close - VIX_close[_n-1]
+(1 missing value generated)
+
+.     
+.     keep fecha Shock_VIX
+
+.     drop if missing(Shock_VIX)
+(1 observation deleted)
+
+.     
+.     sort fecha
+
+.     by fecha: keep if _n == 1
+(0 observations deleted)
+
+.     
+.     tempfile vix
+
+.     save `vix', replace
+(note: file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.00000e not found)
+file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.00000e saved
+
+.     di "VIX cargado: " _N " fechas"
+VIX cargado: 6354 fechas
+
+. restore
+
+. 
+. *DEFINIR PROGRAMA PARA PROCESAR UNA VENTANA
+. 
+. capture program drop procesar_ventana_a
+
+. program define procesar_ventana_a
+  1.     args ventana_nombre fecha_inicio fecha_fin
+  2.     
+.     di ""
+  3.     di "PROCESANDO VENTANA: `ventana_nombre'"
+  4.     di "Desde: `fecha_inicio' hasta: `fecha_fin'"
+  5.     di ""
+  6.     
+.     di "Filtrar retornos"
+  7.     
+.     drop if fecha < `fecha_inicio' | fecha > `fecha_fin'
+  8.     
+.     local N_dias = _N
+  9.     di "  Días de trading en ventana: `N_dias'"
+ 10.     
+.     di "Limpiar stocks con poca cobertura"
+ 11.     
+.     ds fecha, not
+ 12.     local all_stocks `r(varlist)'
+ 13.     local n_total : word count `all_stocks'
+ 14.     
+.     local stocks_ok ""
+ 15.     local dropped = 0
+ 16.     foreach v of local all_stocks {
+ 17.         quietly count if !missing(`v')
+ 18.         if r(N) >= `N_dias' * 0.80 {
+ 19.             local stocks_ok "`stocks_ok' `v'"
+ 20.         }
+ 21.         else {
+ 22.             drop `v'
+ 23.             local ++dropped
+ 24.         }
+ 25.     }
+ 26.     local n_ok : word count `stocks_ok'
+ 27.     di "  Stocks con >=80% cobertura: `n_ok' (eliminados: `dropped')"
+ 28.     
+.     foreach v of local stocks_ok {
+ 29.         quietly replace `v' = 0 if missing(`v')
+ 30.     }
+ 31.     
+.     di "Construir índices equal-weighted sin PCA."
+ 32.     
+.     local alto_ok ""
+ 33.     foreach v of global G_alto {
+ 34.         capture confirm variable `v'
+ 35.         if _rc == 0 {
+ 36.             local alto_ok "`alto_ok' `v'"
+ 37.         }
+ 38.     }
+ 39.     
+.     local bajo_ok ""
+ 40.     foreach v of global G_bajo {
+ 41.         capture confirm variable `v'
+ 42.         if _rc == 0 {
+ 43.             local bajo_ok "`bajo_ok' `v'"
+ 44.         }
+ 45.     }
+ 46.     
+.     local n_alto : word count `alto_ok'
+ 47.     local n_bajo : word count `bajo_ok'
+ 48.     di "  Grupo alto: `n_alto' tickers disponibles"
+ 49.     di "  Grupo bajo: `n_bajo' tickers disponibles"
+ 50.     
+.     di "Construir indices value-weighted"
+ 51.     
+.     tempfile snapshot
+ 52.     save `snapshot', replace
+ 53.     
+.     local todos_grupo `alto_ok' `bajo_ok'
+ 54.     keep fecha `todos_grupo'
+ 55.     rename (`todos_grupo') retorno_=
+ 56.     reshape long retorno_, i(fecha) j(ticker_v) string
+ 57.     rename retorno_ retorno
+ 58.     
+.     gen grupo = ""
+ 59.     foreach v of local alto_ok {
+ 60.         replace grupo = "alto_aiie" if ticker_v == "`v'"
+ 61.     }
+ 62.     foreach v of local bajo_ok {
+ 63.         replace grupo = "bajo_aiie" if ticker_v == "`v'"
+ 64.     }
+ 65.     drop if grupo == ""
+ 66.     
+.     merge m:1 fecha ticker_v using "$mcaps_lag_dta", keep(master match)
+ 67.     keep if _merge == 3
+ 68.     drop _merge
+ 69.     
+.     bys fecha grupo: egen double suma_mcap = sum(mcap_lag)
+ 70.     gen double peso_vw = mcap_lag / suma_mcap
+ 71.     drop suma_mcap
+ 72.     
+.     gen double ret_pond = retorno * peso_vw
+ 73.     collapse (sum) R_grupo=ret_pond (count) n_firmas_vw=retorno, by(fecha grupo)
+ 74.     reshape wide R_grupo n_firmas_vw, i(fecha) j(grupo) string
+ 75.     rename R_grupoalto_aiie R_alto
+ 76.     rename R_grupobajo_aiie R_bajo
+ 77.     keep fecha R_alto R_bajo
+ 78.     
+.     merge 1:1 fecha using `snapshot', nogen
+ 79.     sort fecha
+ 80.     
+.     di "R_alto y R_bajo VW construidos"
+ 81.     summ R_alto R_bajo
+ 82.     
+.     di "Paso 6: Merge shocks"
+ 83.     
+.     sort fecha
+ 84.     merge 1:1 fecha using "$fomc_file", keep(master match) nogen
+ 85.     sort fecha
+ 86.     merge 1:1 fecha using "$gpr_file", keep(master match) nogen
+ 87.     sort fecha
+ 88.     merge 1:1 fecha using "$epu_file", keep(master match) nogen
+ 89.     sort fecha
+ 90.     merge 1:1 fecha using "$nfp_file", keep(master match) nogen
+ 91.         sort fecha                                                       
+ 92.     merge 1:1 fecha using "$anfci_file", keep(master match) nogen  
+ 93.     sort fecha                                                     
+ 94.     merge 1:1 fecha using "$vix_file", keep(master match) nogen    
+ 95.     
+.     gen byte es_nfp = !missing(Shock_NFP)
+ 96.     
+.     replace es_fomc = 0 if missing(es_fomc)
+ 97.         replace es_fomc_scheduled = 0 if missing(es_fomc_scheduled)
+ 98. 
+.         sort fecha
+ 99.         tempvar t_index
+100.         gen long `t_index' = _n
+101.         tsset `t_index'
+102. 
+.     di "RESULTADOS - `ventana_nombre'"
+103.     
+.     di "FOMC MPS_ORTH (mismo día, reuniones programadas)"
+104.     
+.     di " GRUPO ALTO AIIE:"
+105.     quietly count if es_fomc_scheduled == 1 & !missing(R_alto) & !missing(Shock_FOMC_orth)
+106.     di "  N = " r(N)
+107.     reg R_alto Shock_FOMC_orth if es_fomc_scheduled == 1, robust
+108.     
+.     di ""
+109.     di " GRUPO BAJO AIIE:"
+110.     reg R_bajo Shock_FOMC_orth if es_fomc_scheduled == 1, robust
+111.     
+.     di ""
+112.     di "FOMC MPS raw (mismo día, reuniones programadas)"
+113.     
+.     di "GRUPO ALTO AIIE:"
+114.     reg R_alto Shock_FOMC_raw if es_fomc_scheduled == 1, robust
+115.     
+.     di ""
+116.     di "GRUPO BAJO AIIE:"
+117.     reg R_bajo Shock_FOMC_raw if es_fomc_scheduled == 1, robust
+118.     
+.     di ""
+119.     di "FOMC MPS_ORTH con ventanas forward"
+120.     
+.     foreach k in 1 5 10 20 {
+121. 
+.         capture drop fwd_alto_`k' fwd_bajo_`k'
+122.         quietly {
+123.             gen double fwd_alto_`k' = 0
+124.             gen double fwd_bajo_`k' = 0
+125.             forvalues j = 1/`k' {
+126.                 replace fwd_alto_`k' = fwd_alto_`k' + R_alto[_n+`j']
+127.                 replace fwd_bajo_`k' = fwd_bajo_`k' + R_bajo[_n+`j']
+128.             }
+129.             replace fwd_alto_`k' = fwd_alto_`k' / `k'
+130.             replace fwd_bajo_`k' = fwd_bajo_`k' / `k'
+131.             replace fwd_alto_`k' = . if _n > _N - `k'
+132.             replace fwd_bajo_`k' = . if _n > _N - `k'
+133.         }
+134.         
+.         di ""
+135.         di "Ventana forward `k' días:"
+136.         di "GRUPO ALTO:"
+137.         reg fwd_alto_`k' Shock_FOMC_orth if es_fomc_scheduled == 1, robust
+138.         di "GRUPO BAJO:"
+139.         reg fwd_bajo_`k' Shock_FOMC_orth if es_fomc_scheduled == 1, robust
+140.     }
+141.     
+.     di ""
+142.     di "GPR (mismo día)"
+143.     
+.     di "GRUPO ALTO AIIE:"
+144.     newey R_alto Shock_GPR, lag(1) force
+145.     
+.     di "GRUPO BAJO AIIE:"
+146.     newey R_bajo Shock_GPR, lag(1) force
+147.     
+.     di ""
+148.     di "EPU (mismo día)"
+149.     
+.     di "GRUPO ALTO AIIE:"
+150.     newey R_alto Shock_EPU, lag(1) force
+151.     
+.     di "GRUPO BAJO AIIE:"
+152.     newey R_bajo Shock_EPU, lag(1) force
+153.     
+.     di ""
+154.     di "NFP Surprise proxy"
+155.     di "Nota: Shock_NFP = actual_t - actual_{t-1}"
+156.     di "Shock_NFP_norm = normalizado por std excluyendo COVID 2020"
+157.     
+.     di "GRUPO ALTO AIIE:"
+158.     quietly count if es_nfp == 1 & !missing(R_alto) & !missing(Shock_NFP_norm)
+159.     di "N = " r(N)
+160.     reg R_alto Shock_NFP_norm if es_nfp == 1, robust
+161.     
+.     di ""
+162.     di "GRUPO BAJO AIIE:"
+163.     quietly count if es_nfp == 1 & !missing(R_bajo) & !missing(Shock_NFP_norm)
+164.     di "N = " r(N)
+165.     reg R_bajo Shock_NFP_norm if es_nfp == 1, robust
+166.     
+.     di ""
+167.     di "NFP con ventanas forward"
+168.     
+.     foreach k in 1 5 10 20 {
+169.         capture drop fwd_nfp_alto_`k' fwd_nfp_bajo_`k'
+170.         quietly {
+171.             gen double fwd_nfp_alto_`k' = 0
+172.             gen double fwd_nfp_bajo_`k' = 0
+173.             forvalues j = 1/`k' {
+174.                 replace fwd_nfp_alto_`k' = fwd_nfp_alto_`k' + R_alto[_n+`j']
+175.                 replace fwd_nfp_bajo_`k' = fwd_nfp_bajo_`k' + R_bajo[_n+`j']
+176.             }
+177.             replace fwd_nfp_alto_`k' = fwd_nfp_alto_`k' / `k'
+178.             replace fwd_nfp_bajo_`k' = fwd_nfp_bajo_`k' / `k'
+179.             replace fwd_nfp_alto_`k' = . if _n > _N - `k'
+180.             replace fwd_nfp_bajo_`k' = . if _n > _N - `k'
+181.         }
+182.         
+.         di ""
+183.         di "Ventana forward `k' dias:"
+184.         di "GRUPO ALTO:"
+185.         reg fwd_nfp_alto_`k' Shock_NFP_norm if es_nfp == 1, robust
+186.         di "GRUPO BAJO:"
+187.         reg fwd_nfp_bajo_`k' Shock_NFP_norm if es_nfp == 1, robust
+188.     }
+189.         
+.         di ""
+190.         di "ANFCI - Chicago Fed Financial Conditions (semanal)"
+191. 
+.         capture drop es_anfci
+192.         gen byte es_anfci = !missing(Shock_ANFCI)
+193.         
+.         di "GRUPO ALTO AIIE:"
+194.         quietly count if es_anfci == 1 & !missing(R_alto) & !missing(Shock_ANFCI)
+195.         di "  N = " r(N)
+196.         reg R_alto Shock_ANFCI if es_anfci == 1, robust
+197. 
+.         di "GRUPO BAJO AIIE:"
+198.         quietly count if es_anfci == 1 & !missing(R_bajo) & !missing(Shock_ANFCI)
+199.         di "  N = " r(N)
+200.         reg R_bajo Shock_ANFCI if es_anfci == 1, robust
+201.                    
+.     di ""
+202.     di "VIX Spike (diario)"
+203.     di "GRUPO ALTO AIIE:"
+204.     quietly count if !missing(Shock_VIX) & !missing(R_alto)
+205.     di "N = " r(N)
+206.     newey R_alto Shock_VIX, lag(1) force
+207.     di "GRUPO BAJO AIIE:"
+208.     quietly count if !missing(Shock_VIX) & !missing(R_bajo)
+209.     di "N = " r(N)
+210.     newey R_bajo Shock_VIX, lag(1) force       
+211.  
+.     
+. end
+
+. 
+. *EJECUTAR PARA AMBAS VENTANAS
+. 
+. global G_alto `L_alto'
+
+. global G_bajo `L_bajo'
+
+. 
+. tempfile fomc_saved gpr_saved epu_saved nfp_saved anfci_saved vix_saved
+
+. 
+. use `fomc', clear
+
+. save `fomc_saved', replace
+(note: file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.00000f not found)
+file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.00000f saved
+
+. global fomc_file "`fomc_saved'"
+
+. 
+. use `gpr', clear
+
+. save `gpr_saved', replace
+(note: file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.00000g not found)
+file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.00000g saved
+
+. global gpr_file "`gpr_saved'"
+
+. 
+. use `epu', clear
+
+. save `epu_saved', replace
+(note: file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.00000h not found)
+file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.00000h saved
+
+. global epu_file "`epu_saved'"
+
+. 
+. use `nfp', clear
+
+. save `nfp_saved', replace
+(note: file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.00000i not found)
+file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.00000i saved
+
+. global nfp_file "`nfp_saved'"
+
+. 
+. use `anfci', clear
+
+. save `anfci_saved', replace 
+(note: file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.00000j not found)
+file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.00000j saved
+
+. global anfci_file "`anfci_saved'"
+
+. 
+. use `vix', clear
+
+. save `vix_saved', replace
+(note: file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.00000k not found)
+file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.00000k saved
+
+. global vix_file "`vix_saved'"
+
+. 
+. 
+. tempfile mcaps_lag_saved
+
+. import delimited "$mcaps_file", clear varnames(1) stringcols(_all)
+(4 vars, 680489 obs)
+
+. gen double fecha_d = date(fecha, "YMD")
+
+. format fecha_d %td
+
+. drop fecha ticker
+
+. rename fecha_d fecha
+
+. destring mcap_lag, replace force
+mcap_lag contains nonnumeric characters; mcap_lag replaced as double
+
+. keep fecha ticker_v mcap_lag
+
+. save `mcaps_lag_saved', replace
+(note: file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.00000l not found)
+file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.00000l saved
+
+. di "Mcap lag cargado: " _N " observaciones"
+Mcap lag cargado: 680489 observaciones
+
+. global mcaps_lag_dta "`mcaps_lag_saved'"
+
+. 
+. use `returns_all', clear
+
+. procesar_ventana_a "V1_Pre_ChatGPT" `=td(31dec2018)' `=td(30jun2022)'
+
+PROCESANDO VENTANA: V1_Pre_ChatGPT
+Desde: 21549 hasta: 22826
+
+Filtrar retornos
+(13,235 observations deleted)
+  Días de trading en ventana: 882
+Limpiar stocks con poca cobertura
+amat   alle   awk    bsx    br     carr   cmg    fang   dlr    fe     fisv   eme    doc    gddy   jpm    ivz    l      maa    noc    nflx   o      q      phm    luv    tgt    tdg    ual    yum
+aig    amcr   amt    adm    bkr    ctsh   chtr   dash   stz    el     f      fast   hca    gnrc   key    keys   mas    mchp   nclh   payc   pg     rl     pfe    syf    sjm    vtr    vrtx   wtw
+apo    aph    akam   anet   bac    cfg    cdns   d      dow    ftnt   ew     gild   hst    gen    irm    jbl    lulu   mtd    pkg    nee    rjf    rost   rok    crm    sw     txt    tpl    xel
+abnb   abbv   goog   bldr   bro    c      clx    cpay   dva    fslr   ess    ben    holx   hsy    iex    kkr    len    meta   odfl   nvr    rf     ppl    pfg    solv   tpr    vtrs   tsn    wst
+alb    afl    bxp    avgo   avb    coin   cbre   cprt   dell   eog    fitb   ftv    foxa   fox    itw    hii    mtb    mtch   nxpi   pcar   pnw    dgx    sre    trgp   stt    vici   ups    wy
+ame    acn    app    ares   bx     chrw   cof    cmi    dpz    fico   exe    hwm    hal    gd     kvue   ibkr   met    lii    ndsn   nrg    rvty   pnc    ste    txn    tel    vmc    vrsn   wsm
+amgn   aapl   adp    azo    avy    cms    cvx    coo    dte    emr    es     gpc    hig    ice    idxx   podd   mmc    lw     psky   mos    pld    regn   ttwo   spg    sna    vz     vrsk   zbra
+axp    aep    aiz    bby    ato    cnc    cop    csx    etn    eqt    ea     gehc   it     ibm    intu   kmb    lvs    lmt    ndaq   nwsa   rmd    pnr    tmus   sbac   smci   vlo    unp    xyl
+a      amp    adsk   bfb    crl    schw   chd    duk    day    fis    fds    gs     hpq    jbht   iff    lrcx   ma     mkc    msci   nsc    psx    rop    sols   stx    trmb   gww    unh    wbd
+lnt    mmm    tech   bkng   ci     ccl    ctas   ctva   csgp   xom    ecl    hpe    hlt    kmi    jci    ip     tap    mck    omc    otis   psa    pool   ter    swk    v      ttd    usb    zts
+aos    algn   bmy    xyz    cmcsa  cinf   cl     cost   dal    eqr    eix    hsic   hum    incy   invh   mpc    mnst   mdlz   pltr   ms     pcg    pm     syy    sndk   ulta   vst    tmo    dis
+all    aon    blk    ball   csco   cnp    cor    dvn    ctra   eqix   expd   ge     hon    ir     klac   mdt    lin    ldos   nke    nue    rol    pwr    tsla   so     uhs    vlto   tfc    zbh
+adi    aes    acgl   t      cme    ko     dg     dri    de     eg     erie   has    gpn    jkhy   j      mlm    lyb    msft   nem    oxy    qcom   rtx    stld   rcl    udr    tjx    wmb    wfc
+amd    adbe   axon   bdx    ed     cat    dd     cvs    ceg    evrg   frt    hrl    hban   kim    intc   mrk    lyv    mcd    msi    panw   reg    pru    slb    sbux   tyl    uber   well   wynn
+amzn   apd    bk     bax    cpb    cah    glw    dxcm   crwd   exr    expe   hubb   fcx    kdp    lh     lly    mgm    nvda   nws    mco    rsg    hood   swks   shw    wab    uri    wat    wday
+apa    googl  ba     biib   cboe   cdw    dltr   dhr    ddog   ffiv   efx    hd     grmn   iqv    khc    mpwr   mrna   ni     orcl   orly   pep    pgr    snps   spgi   tsco   trv    wec
+abt    mo     aptv   bg     cb     cpt    dov    cci    epam   exc    elv    gl     gis    isrg   lhx    moh    mar    ntap   oke    ph     peg    ppg    tdy    syk    tt     wrb    wm
+are    aee    brkb   ajg    cag    cf     dhi    deck   fdx    etr    ebay   gm     gev    kr     jnj    low    mu     on     ntrs   payx   ptc    pypl   now    trow   wmt    tko    wdc
+  Stocks con >=80% cobertura: 482 (eliminados: 19)
+Construir índices equal-weighted sin PCA.
+  Grupo alto: 55 tickers disponibles
+  Grupo bajo: 58 tickers disponibles
+Construir indices value-weighted
+(note: file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.00000m not found)
+file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.00000m saved
+(note: j = adbe adp adsk alle amat amd amzn apd aph axon ba bby bkng bldr br ccl cdns chrw cmg cprt crm crwd csx ctva dov dpz dri ebay efx expd expe fast fcx fdx fico fslr ftv gd gen glw grmn hd hii hlt hu
+> bb hwm ibkr iff intc intu j jbht jci klac ldos lin low lrcx lvs lyb mar mcd mgm mlm mmm mos msft mu nem noc now nsc nue nvda nxpi odfl on orcl orly payc payx pcar pool ptc pwr qcom rol rost rsg rtx sbux 
+> snps stld sw swks ter tjx tsco tt txn txt tyl uber ulta unp ups vmc vrsk wm wsm wynn yum zbra)
+
+Data                               wide   ->   long
+-----------------------------------------------------------------------------
+Number of obs.                      882   ->   99666
+Number of variables                 114   ->       3
+j variable (113 values)                   ->   ticker_v
+xij variables:
+retorno_adbe retorno_adp ... retorno_zbra ->   retorno_
+-----------------------------------------------------------------------------
+(99,666 missing values generated)
+variable grupo was str1 now str9
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(882 real changes made)
+(0 observations deleted)
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                         6,479
+        from master                     6,479  (_merge==1)
+        from using                          0  (_merge==2)
+
+    matched                            93,187  (_merge==3)
+    -----------------------------------------
+(6,479 observations deleted)
+(note: j = alto_aiie bajo_aiie)
+
+Data                               long   ->   wide
+-----------------------------------------------------------------------------
+Number of obs.                     1764   ->     882
+Number of variables                   4   ->       5
+j variable (2 values)             grupo   ->   (dropped)
+xij variables:
+                                R_grupo   ->   R_grupoalto_aiie R_grupobajo_aiie
+                            n_firmas_vw   ->   n_firmas_vwalto_aiie n_firmas_vwbajo_aiie
+-----------------------------------------------------------------------------
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                             0
+    matched                               882  
+    -----------------------------------------
+R_alto y R_bajo VW construidos
+
+    Variable |        Obs        Mean    Std. Dev.       Min        Max
+-------------+---------------------------------------------------------
+      R_alto |        882    .0008621    .0164164  -.1406109   .1094629
+      R_bajo |        882    .0006642    .0167807  -.1423869   .1097566
+Paso 6: Merge shocks
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                           849
+        from master                       849  
+        from using                          0  
+
+    matched                                33  
+    -----------------------------------------
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                             0
+    matched                               882  
+    -----------------------------------------
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                             0
+    matched                               882  
+    -----------------------------------------
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                           841
+        from master                       841  
+        from using                          0  
+
+    matched                                41  
+    -----------------------------------------
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                           708
+        from master                       708  
+        from using                          0  
+
+    matched                               174  
+    -----------------------------------------
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                             0
+    matched                               882  
+    -----------------------------------------
+(849 real changes made)
+(849 real changes made)
+        time variable:  __000000, 1 to 882
+                delta:  1 unit
+RESULTADOS - V1_Pre_ChatGPT
+FOMC MPS_ORTH (mismo día, reuniones programadas)
+ GRUPO ALTO AIIE:
+  N = 21
+
+Linear regression                               Number of obs     =         21
+                                                F(1, 19)          =       1.81
+                                                Prob > F          =     0.1940
+                                                R-squared         =     0.1138
+                                                Root MSE          =     .01349
+
+---------------------------------------------------------------------------------
+                |               Robust
+         R_alto |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |   .1240427   .0921197     1.35   0.194    -.0687659    .3168514
+          _cons |   .0025019   .0033753     0.74   0.468    -.0045626    .0095664
+---------------------------------------------------------------------------------
+
+ GRUPO BAJO AIIE:
+
+Linear regression                               Number of obs     =         21
+                                                F(1, 19)          =       0.30
+                                                Prob > F          =     0.5878
+                                                R-squared         =     0.0188
+                                                Root MSE          =      .0159
+
+---------------------------------------------------------------------------------
+                |               Robust
+         R_bajo |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |    .056525   .1025104     0.55   0.588    -.1580318    .2710819
+          _cons |   .0026074   .0034155     0.76   0.455    -.0045413     .009756
+---------------------------------------------------------------------------------
+
+FOMC MPS raw (mismo día, reuniones programadas)
+GRUPO ALTO AIIE:
+
+Linear regression                               Number of obs     =         21
+                                                F(1, 19)          =       3.78
+                                                Prob > F          =     0.0669
+                                                R-squared         =     0.1434
+                                                Root MSE          =     .01326
+
+--------------------------------------------------------------------------------
+               |               Robust
+        R_alto |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+---------------+----------------------------------------------------------------
+Shock_FOMC_raw |   .1168398   .0601039     1.94   0.067     -.008959    .2426387
+         _cons |   .0021919   .0033087     0.66   0.516    -.0047333    .0091171
+--------------------------------------------------------------------------------
+
+GRUPO BAJO AIIE:
+
+Linear regression                               Number of obs     =         21
+                                                F(1, 19)          =       2.49
+                                                Prob > F          =     0.1312
+                                                R-squared         =     0.0959
+                                                Root MSE          =     .01526
+
+--------------------------------------------------------------------------------
+               |               Robust
+        R_bajo |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+---------------+----------------------------------------------------------------
+Shock_FOMC_raw |   .1070164   .0678329     1.58   0.131    -.0349595    .2489924
+         _cons |   .0017688   .0035514     0.50   0.624    -.0056644    .0092021
+--------------------------------------------------------------------------------
+
+FOMC MPS_ORTH con ventanas forward
+
+Ventana forward 1 días:
+GRUPO ALTO:
+
+Linear regression                               Number of obs     =         21
+                                                F(1, 19)          =       0.04
+                                                Prob > F          =     0.8465
+                                                R-squared         =     0.0039
+                                                Root MSE          =     .01672
+
+---------------------------------------------------------------------------------
+                |               Robust
+     fwd_alto_1 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |  -.0269828   .1374552    -0.20   0.846    -.3146797    .2607142
+          _cons |  -.0003838    .003969    -0.10   0.924     -.008691    .0079233
+---------------------------------------------------------------------------------
+GRUPO BAJO:
+
+Linear regression                               Number of obs     =         21
+                                                F(1, 19)          =       0.10
+                                                Prob > F          =     0.7599
+                                                R-squared         =     0.0079
+                                                Root MSE          =     .01776
+
+---------------------------------------------------------------------------------
+                |               Robust
+     fwd_bajo_1 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |  -.0405918   .1309223    -0.31   0.760    -.3146154    .2334318
+          _cons |  -.0012954   .0040262    -0.32   0.751    -.0097223    .0071315
+---------------------------------------------------------------------------------
+
+Ventana forward 5 días:
+GRUPO ALTO:
+
+Linear regression                               Number of obs     =         21
+                                                F(1, 19)          =       1.71
+                                                Prob > F          =     0.2070
+                                                R-squared         =     0.1032
+                                                Root MSE          =     .00612
+
+---------------------------------------------------------------------------------
+                |               Robust
+     fwd_alto_5 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |   .0532683   .0407693     1.31   0.207    -.0320627    .1385994
+          _cons |  -.0006433   .0015879    -0.41   0.690    -.0039669    .0026803
+---------------------------------------------------------------------------------
+GRUPO BAJO:
+
+Linear regression                               Number of obs     =         21
+                                                F(1, 19)          =       0.56
+                                                Prob > F          =     0.4633
+                                                R-squared         =     0.0394
+                                                Root MSE          =     .00621
+
+---------------------------------------------------------------------------------
+                |               Robust
+     fwd_bajo_5 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |   .0322781   .0431214     0.75   0.463     -.057976    .1225323
+          _cons |  -.0006634   .0015588    -0.43   0.675     -.003926    .0025991
+---------------------------------------------------------------------------------
+
+Ventana forward 10 días:
+GRUPO ALTO:
+
+Linear regression                               Number of obs     =         21
+                                                F(1, 19)          =       0.85
+                                                Prob > F          =     0.3687
+                                                R-squared         =     0.0507
+                                                Root MSE          =     .00409
+
+---------------------------------------------------------------------------------
+                |               Robust
+    fwd_alto_10 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |   .0242749   .0263603     0.92   0.369    -.0308978    .0794476
+          _cons |   .0005723    .001023     0.56   0.582    -.0015688    .0027133
+---------------------------------------------------------------------------------
+GRUPO BAJO:
+
+Linear regression                               Number of obs     =         21
+                                                F(1, 19)          =       0.43
+                                                Prob > F          =     0.5209
+                                                R-squared         =     0.0278
+                                                Root MSE          =     .00418
+
+---------------------------------------------------------------------------------
+                |               Robust
+    fwd_bajo_10 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |   .0181535   .0277559     0.65   0.521    -.0399402    .0762472
+          _cons |   .0005697   .0009956     0.57   0.574    -.0015141    .0026536
+---------------------------------------------------------------------------------
+
+Ventana forward 20 días:
+GRUPO ALTO:
+
+Linear regression                               Number of obs     =         20
+                                                F(1, 18)          =       2.11
+                                                Prob > F          =     0.1633
+                                                R-squared         =     0.0888
+                                                Root MSE          =     .00214
+
+---------------------------------------------------------------------------------
+                |               Robust
+    fwd_alto_20 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |  -.0184811   .0127138    -1.45   0.163    -.0451917    .0082296
+          _cons |   .0006282   .0004932     1.27   0.219     -.000408    .0016644
+---------------------------------------------------------------------------------
+GRUPO BAJO:
+
+Linear regression                               Number of obs     =         20
+                                                F(1, 18)          =       0.05
+                                                Prob > F          =     0.8333
+                                                R-squared         =     0.0016
+                                                Root MSE          =      .0024
+
+---------------------------------------------------------------------------------
+                |               Robust
+    fwd_bajo_20 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |  -.0026392   .0123572    -0.21   0.833    -.0286008    .0233224
+          _cons |   .0004661    .000542     0.86   0.401    -.0006726    .0016049
+---------------------------------------------------------------------------------
+
+GPR (mismo día)
+GRUPO ALTO AIIE:
+
+Regression with Newey-West standard errors      Number of obs     =        882
+maximum lag: 1                                  F(  1,       880) =       0.31
+                                                Prob > F          =     0.5769
+
+------------------------------------------------------------------------------
+             |             Newey-West
+      R_alto |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+   Shock_GPR |   5.45e-06   9.76e-06     0.56   0.577    -.0000137    .0000246
+       _cons |   .0008139   .0004829     1.69   0.092    -.0001339    .0017618
+------------------------------------------------------------------------------
+GRUPO BAJO AIIE:
+
+Regression with Newey-West standard errors      Number of obs     =        882
+maximum lag: 1                                  F(  1,       880) =       1.38
+                                                Prob > F          =     0.2410
+
+------------------------------------------------------------------------------
+             |             Newey-West
+      R_bajo |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+   Shock_GPR |   .0000115   9.78e-06     1.17   0.241    -7.72e-06    .0000307
+       _cons |   .0005626   .0005042     1.12   0.265     -.000427    .0015522
+------------------------------------------------------------------------------
+
+EPU (mismo día)
+GRUPO ALTO AIIE:
+
+Regression with Newey-West standard errors      Number of obs     =        882
+maximum lag: 1                                  F(  1,       880) =       0.87
+                                                Prob > F          =     0.3502
+
+------------------------------------------------------------------------------
+             |             Newey-West
+      R_alto |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+   Shock_EPU |   9.95e-06   .0000106     0.93   0.350    -.0000109    .0000308
+       _cons |   .0009824   .0004847     2.03   0.043     .0000311    .0019337
+------------------------------------------------------------------------------
+GRUPO BAJO AIIE:
+
+Regression with Newey-West standard errors      Number of obs     =        882
+maximum lag: 1                                  F(  1,       880) =       1.71
+                                                Prob > F          =     0.1917
+
+------------------------------------------------------------------------------
+             |             Newey-West
+      R_bajo |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+   Shock_EPU |   .0000134   .0000103     1.31   0.192    -6.75e-06    .0000336
+       _cons |   .0008268   .0005048     1.64   0.102     -.000164    .0018175
+------------------------------------------------------------------------------
+
+NFP Surprise proxy
+Nota: Shock_NFP = actual_t - actual_{t-1}
+Shock_NFP_norm = normalizado por std excluyendo COVID 2020
+GRUPO ALTO AIIE:
+N = 41
+
+Linear regression                               Number of obs     =         41
+                                                F(1, 39)          =       0.43
+                                                Prob > F          =     0.5166
+                                                R-squared         =     0.0146
+                                                Root MSE          =     .01284
+
+--------------------------------------------------------------------------------
+               |               Robust
+        R_alto |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+---------------+----------------------------------------------------------------
+Shock_NFP_norm |   -.000045   .0000688    -0.65   0.517    -.0001841    .0000941
+         _cons |   .0016055   .0020055     0.80   0.428     -.002451     .005662
+--------------------------------------------------------------------------------
+
+GRUPO BAJO AIIE:
+N = 41
+
+Linear regression                               Number of obs     =         41
+                                                F(1, 39)          =       0.79
+                                                Prob > F          =     0.3781
+                                                R-squared         =     0.0327
+                                                Root MSE          =     .01345
+
+--------------------------------------------------------------------------------
+               |               Robust
+        R_bajo |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+---------------+----------------------------------------------------------------
+Shock_NFP_norm |  -.0000712   .0000798    -0.89   0.378    -.0002327    .0000903
+         _cons |    .003394   .0021006     1.62   0.114    -.0008549    .0076429
+--------------------------------------------------------------------------------
+
+NFP con ventanas forward
+
+Ventana forward 1 dias:
+GRUPO ALTO:
+
+Linear regression                               Number of obs     =         41
+                                                F(1, 39)          =       0.51
+                                                Prob > F          =     0.4773
+                                                R-squared         =     0.0058
+                                                Root MSE          =     .02138
+
+--------------------------------------------------------------------------------
+               |               Robust
+fwd_nfp_alto_1 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+---------------+----------------------------------------------------------------
+Shock_NFP_norm |   .0000471   .0000657     0.72   0.477    -.0000857    .0001799
+         _cons |   -.001395   .0033389    -0.42   0.678    -.0081486    .0053586
+--------------------------------------------------------------------------------
+GRUPO BAJO:
+
+Linear regression                               Number of obs     =         41
+                                                F(1, 39)          =       0.46
+                                                Prob > F          =     0.5027
+                                                R-squared         =     0.0044
+                                                Root MSE          =      .0235
+
+--------------------------------------------------------------------------------
+               |               Robust
+fwd_nfp_bajo_1 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+---------------+----------------------------------------------------------------
+Shock_NFP_norm |   .0000451   .0000667     0.68   0.503    -.0000898    .0001801
+         _cons |  -.0010598   .0036704    -0.29   0.774     -.008484    .0063643
+--------------------------------------------------------------------------------
+
+Ventana forward 5 dias:
+GRUPO ALTO:
+
+Linear regression                               Number of obs     =         41
+                                                F(1, 39)          =      36.23
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.0374
+                                                Root MSE          =     .00583
+
+--------------------------------------------------------------------------------
+               |               Robust
+fwd_nfp_alto_5 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+---------------+----------------------------------------------------------------
+Shock_NFP_norm |   .0000331   5.50e-06     6.02   0.000      .000022    .0000442
+         _cons |   .0006487   .0009109     0.71   0.481    -.0011938    .0024912
+--------------------------------------------------------------------------------
+GRUPO BAJO:
+
+Linear regression                               Number of obs     =         41
+                                                F(1, 39)          =       1.69
+                                                Prob > F          =     0.2011
+                                                R-squared         =     0.0452
+                                                Root MSE          =     .00718
+
+--------------------------------------------------------------------------------
+               |               Robust
+fwd_nfp_bajo_5 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+---------------+----------------------------------------------------------------
+Shock_NFP_norm |    .000045   .0000346     1.30   0.201     -.000025    .0001149
+         _cons |   .0004208   .0011207     0.38   0.709    -.0018459    .0026876
+--------------------------------------------------------------------------------
+
+Ventana forward 10 dias:
+GRUPO ALTO:
+
+Linear regression                               Number of obs     =         41
+                                                F(1, 39)          =       0.09
+                                                Prob > F          =     0.7650
+                                                R-squared         =     0.0001
+                                                Root MSE          =     .00517
+
+--------------------------------------------------------------------------------
+               |               Robust
+fwd_nfp_alt~10 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+---------------+----------------------------------------------------------------
+Shock_NFP_norm |   1.14e-06   3.79e-06     0.30   0.765    -6.52e-06    8.80e-06
+         _cons |  -.0000156   .0008068    -0.02   0.985    -.0016474    .0016163
+--------------------------------------------------------------------------------
+GRUPO BAJO:
+
+Linear regression                               Number of obs     =         41
+                                                F(1, 39)          =      38.88
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.0325
+                                                Root MSE          =     .00596
+
+--------------------------------------------------------------------------------
+               |               Robust
+fwd_nfp_baj~10 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+---------------+----------------------------------------------------------------
+Shock_NFP_norm |   .0000315   5.05e-06     6.24   0.000     .0000213    .0000417
+         _cons |  -.0006083    .000931    -0.65   0.517    -.0024915    .0012748
+--------------------------------------------------------------------------------
+
+Ventana forward 20 dias:
+GRUPO ALTO:
+
+Linear regression                               Number of obs     =         40
+                                                F(1, 38)          =       0.62
+                                                Prob > F          =     0.4365
+                                                R-squared         =     0.0039
+                                                Root MSE          =     .00321
+
+--------------------------------------------------------------------------------
+               |               Robust
+fwd_nfp_alt~20 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+---------------+----------------------------------------------------------------
+Shock_NFP_norm |  -5.71e-06   7.26e-06    -0.79   0.437    -.0000204    8.98e-06
+         _cons |   .0006512   .0005069     1.28   0.207    -.0003749    .0016773
+--------------------------------------------------------------------------------
+GRUPO BAJO:
+
+Linear regression                               Number of obs     =         40
+                                                F(1, 38)          =       1.44
+                                                Prob > F          =     0.2375
+                                                R-squared         =     0.0057
+                                                Root MSE          =     .00345
+
+--------------------------------------------------------------------------------
+               |               Robust
+fwd_nfp_baj~20 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+---------------+----------------------------------------------------------------
+Shock_NFP_norm |   7.40e-06   6.16e-06     1.20   0.237    -5.08e-06    .0000199
+         _cons |   .0004682   .0005449     0.86   0.396    -.0006349    .0015713
+--------------------------------------------------------------------------------
+
+ANFCI - Chicago Fed Financial Conditions (semanal)
+GRUPO ALTO AIIE:
+  N = 174
+
+Linear regression                               Number of obs     =        174
+                                                F(1, 172)         =       0.03
+                                                Prob > F          =     0.8596
+                                                R-squared         =     0.0019
+                                                Root MSE          =     .01571
+
+------------------------------------------------------------------------------
+             |               Robust
+      R_alto |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+ Shock_ANFCI |  -.0153212   .0864904    -0.18   0.860    -.1860404    .1553981
+       _cons |    .001388   .0010676     1.30   0.195    -.0007193    .0034954
+------------------------------------------------------------------------------
+GRUPO BAJO AIIE:
+  N = 174
+
+Linear regression                               Number of obs     =        174
+                                                F(1, 172)         =       0.04
+                                                Prob > F          =     0.8436
+                                                R-squared         =     0.0018
+                                                Root MSE          =     .01577
+
+------------------------------------------------------------------------------
+             |               Robust
+      R_bajo |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+ Shock_ANFCI |  -.0149161   .0754958    -0.20   0.844    -.1639336    .1341014
+       _cons |   .0009669   .0011149     0.87   0.387    -.0012337    .0031675
+------------------------------------------------------------------------------
+
+VIX Spike (diario)
+GRUPO ALTO AIIE:
+N = 882
+
+Regression with Newey-West standard errors      Number of obs     =        882
+maximum lag: 1                                  F(  1,       880) =     374.51
+                                                Prob > F          =     0.0000
+
+------------------------------------------------------------------------------
+             |             Newey-West
+      R_alto |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+   Shock_VIX |    -.00517   .0002672   -19.35   0.000    -.0056943   -.0046457
+       _cons |   .0008643   .0003386     2.55   0.011     .0001997    .0015289
+------------------------------------------------------------------------------
+GRUPO BAJO AIIE:
+N = 882
+
+Regression with Newey-West standard errors      Number of obs     =        882
+maximum lag: 1                                  F(  1,       880) =     629.31
+                                                Prob > F          =     0.0000
+
+------------------------------------------------------------------------------
+             |             Newey-West
+      R_bajo |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+   Shock_VIX |  -.0052508   .0002093   -25.09   0.000    -.0056616     -.00484
+       _cons |   .0006664   .0003474     1.92   0.055    -.0000154    .0013481
+------------------------------------------------------------------------------
+
+. 
+. use `returns_all', clear
+
+. procesar_ventana_a "V2_Post_ChatGPT" `=td(31dec2022)' `=td(31dec2025)'
+
+PROCESANDO VENTANA: V2_Post_ChatGPT
+Desde: 23010 hasta: 24106
+
+Filtrar retornos
+(13,369 observations deleted)
+  Días de trading en ventana: 748
+Limpiar stocks con poca cobertura
+amat   alle   awk    bsx    br     carr   cmg    fang   dlr    fe     fisv   eme    doc    gddy   jpm    ivz    l      maa    noc    nflx   o      q      phm    luv    tgt    tdg    ual    yum
+aig    amcr   amt    adm    bkr    ctsh   chtr   dash   stz    el     f      fast   hca    gnrc   key    keys   mas    mchp   nclh   payc   pg     rl     pfe    syf    sjm    vtr    vrtx   wtw
+apo    aph    akam   anet   bac    cfg    cdns   d      dow    ftnt   ew     gild   hst    gen    irm    jbl    lulu   mtd    pkg    nee    rjf    rost   rok    crm    sw     txt    tpl    xel
+abnb   abbv   goog   bldr   bro    c      clx    cpay   dva    fslr   ess    ben    holx   hsy    iex    kkr    len    meta   odfl   nvr    rf     ppl    pfg    solv   tpr    vtrs   tsn    wst
+alb    afl    bxp    avgo   avb    coin   cbre   cprt   dell   eog    fitb   ftv    foxa   fox    itw    hii    mtb    mtch   nxpi   pcar   pnw    dgx    sre    trgp   stt    vici   ups    wy
+ame    acn    app    ares   bx     chrw   cof    cmi    dpz    fico   exe    hwm    hal    gd     kvue   ibkr   met    lii    ndsn   nrg    rvty   pnc    ste    txn    tel    vmc    vrsn   wsm
+amgn   aapl   adp    azo    avy    cms    cvx    coo    dte    emr    es     gpc    hig    ice    idxx   podd   mmc    lw     psky   mos    pld    regn   ttwo   spg    sna    vz     vrsk   zbra
+axp    aep    aiz    bby    ato    cnc    cop    csx    etn    eqt    ea     gehc   it     ibm    intu   kmb    lvs    lmt    ndaq   nwsa   rmd    pnr    tmus   sbac   smci   vlo    unp    xyl
+a      amp    adsk   bfb    crl    schw   chd    duk    day    fis    fds    gs     hpq    jbht   iff    lrcx   ma     mkc    msci   nsc    psx    rop    sols   stx    trmb   gww    unh    wbd
+lnt    mmm    tech   bkng   ci     ccl    ctas   ctva   csgp   xom    ecl    hpe    hlt    kmi    jci    ip     tap    mck    omc    otis   psa    pool   ter    swk    v      ttd    usb    zts
+aos    algn   bmy    xyz    cmcsa  cinf   cl     cost   dal    eqr    eix    hsic   hum    incy   invh   mpc    mnst   mdlz   pltr   ms     pcg    pm     syy    sndk   ulta   vst    tmo    dis
+all    aon    blk    ball   csco   cnp    cor    dvn    ctra   eqix   expd   ge     hon    ir     klac   mdt    lin    ldos   nke    nue    rol    pwr    tsla   so     uhs    vlto   tfc    zbh
+adi    aes    acgl   t      cme    ko     dg     dri    de     eg     erie   has    gpn    jkhy   j      mlm    lyb    msft   nem    oxy    qcom   rtx    stld   rcl    udr    tjx    wmb    wfc
+amd    adbe   axon   bdx    ed     cat    dd     cvs    ceg    evrg   frt    hrl    hban   kim    intc   mrk    lyv    mcd    msi    panw   reg    pru    slb    sbux   tyl    uber   well   wynn
+amzn   apd    bk     bax    cpb    cah    glw    dxcm   crwd   exr    expe   hubb   fcx    kdp    lh     lly    mgm    nvda   nws    mco    rsg    hood   swks   shw    wab    uri    wat    wday
+apa    googl  ba     biib   cboe   cdw    dltr   dhr    ddog   ffiv   efx    hd     grmn   iqv    khc    mpwr   mrna   ni     orcl   orly   pep    pgr    snps   spgi   tsco   trv    wec
+abt    mo     aptv   bg     cb     cpt    dov    cci    epam   exc    elv    gl     gis    isrg   lhx    moh    mar    ntap   oke    ph     peg    ppg    tdy    syk    tt     wrb    wm
+are    aee    brkb   ajg    cag    cf     dhi    deck   fdx    etr    ebay   gm     gev    kr     jnj    low    mu     on     ntrs   payx   ptc    pypl   now    trow   wmt    tko    wdc
+  Stocks con >=80% cobertura: 495 (eliminados: 6)
+Construir índices equal-weighted sin PCA.
+  Grupo alto: 58 tickers disponibles
+  Grupo bajo: 59 tickers disponibles
+Construir indices value-weighted
+(note: file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.00000m not found)
+file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.00000m saved
+(note: j = abnb adbe adp adsk alle amat amd amzn apd aph axon ba bby bkng bldr br ccl cdns chrw cmg cprt crm crwd csx ctva dash ddog dov dpz dri ebay efx expd expe fast fcx fdx fico fslr ftv gd gen glw grm
+> n hd hii hlt hubb hwm ibkr iff intc intu j jbht jci klac ldos lin low lrcx lvs lyb mar mcd mgm mlm mmm mos msft mu nem noc now nsc nue nvda nxpi odfl on orcl orly payc payx pcar pltr pool ptc pwr qcom ro
+> l rost rsg rtx sbux snps stld sw swks ter tjx tsco tt txn txt tyl uber ulta unp ups vmc vrsk wm wsm wynn yum zbra)
+
+Data                               wide   ->   long
+-----------------------------------------------------------------------------
+Number of obs.                      748   ->   87516
+Number of variables                 118   ->       3
+j variable (117 values)                   ->   ticker_v
+xij variables:
+retorno_abnb retorno_adbe ... retorno_zbra->   retorno_
+-----------------------------------------------------------------------------
+(87,516 missing values generated)
+variable grupo was str1 now str9
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(748 real changes made)
+(0 observations deleted)
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                         5,236
+        from master                     5,236  (_merge==1)
+        from using                          0  (_merge==2)
+
+    matched                            82,280  (_merge==3)
+    -----------------------------------------
+(5,236 observations deleted)
+(note: j = alto_aiie bajo_aiie)
+
+Data                               long   ->   wide
+-----------------------------------------------------------------------------
+Number of obs.                     1496   ->     748
+Number of variables                   4   ->       5
+j variable (2 values)             grupo   ->   (dropped)
+xij variables:
+                                R_grupo   ->   R_grupoalto_aiie R_grupobajo_aiie
+                            n_firmas_vw   ->   n_firmas_vwalto_aiie n_firmas_vwbajo_aiie
+-----------------------------------------------------------------------------
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                             0
+    matched                               748  
+    -----------------------------------------
+R_alto y R_bajo VW construidos
+
+    Variable |        Obs        Mean    Std. Dev.       Min        Max
+-------------+---------------------------------------------------------
+      R_alto |        748    .0010189    .0120813  -.0490826   .1020145
+      R_bajo |        748    .0011531    .0166683  -.0971476   .1446471
+Paso 6: Merge shocks
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                           740
+        from master                       740  
+        from using                          0  
+
+    matched                                 8  
+    -----------------------------------------
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                             0
+    matched                               748  
+    -----------------------------------------
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                             0
+    matched                               748  
+    -----------------------------------------
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                           716
+        from master                       716  
+        from using                          0  
+
+    matched                                32  
+    -----------------------------------------
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                           597
+        from master                       597  
+        from using                          0  
+
+    matched                               151  
+    -----------------------------------------
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                             0
+    matched                               748  
+    -----------------------------------------
+(740 real changes made)
+(740 real changes made)
+        time variable:  __000000, 1 to 748
+                delta:  1 unit
+RESULTADOS - V2_Post_ChatGPT
+FOMC MPS_ORTH (mismo día, reuniones programadas)
+ GRUPO ALTO AIIE:
+  N = 8
+
+Linear regression                               Number of obs     =          8
+                                                F(1, 6)           =       0.09
+                                                Prob > F          =     0.7697
+                                                R-squared         =     0.0103
+                                                Root MSE          =     .01492
+
+---------------------------------------------------------------------------------
+                |               Robust
+         R_alto |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |  -.0256371   .0836929    -0.31   0.770    -.2304264    .1791521
+          _cons |  -.0000808   .0056379    -0.01   0.989    -.0138764    .0137148
+---------------------------------------------------------------------------------
+
+ GRUPO BAJO AIIE:
+
+Linear regression                               Number of obs     =          8
+                                                F(1, 6)           =       0.18
+                                                Prob > F          =     0.6868
+                                                R-squared         =     0.0317
+                                                Root MSE          =      .0133
+
+---------------------------------------------------------------------------------
+                |               Robust
+         R_bajo |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |  -.0404679   .0955784    -0.42   0.687    -.2743399     .193404
+          _cons |   .0022055    .005475     0.40   0.701    -.0111912    .0156022
+---------------------------------------------------------------------------------
+
+FOMC MPS raw (mismo día, reuniones programadas)
+GRUPO ALTO AIIE:
+
+Linear regression                               Number of obs     =          8
+                                                F(1, 6)           =       0.10
+                                                Prob > F          =     0.7675
+                                                R-squared         =     0.0093
+                                                Root MSE          =     .01493
+
+--------------------------------------------------------------------------------
+               |               Robust
+        R_alto |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+---------------+----------------------------------------------------------------
+Shock_FOMC_raw |  -.0212048   .0685394    -0.31   0.767    -.1889148    .1465052
+         _cons |  -.0001798   .0053919    -0.03   0.974    -.0133735    .0130138
+--------------------------------------------------------------------------------
+
+GRUPO BAJO AIIE:
+
+Linear regression                               Number of obs     =          8
+                                                F(1, 6)           =       0.06
+                                                Prob > F          =     0.8079
+                                                R-squared         =     0.0102
+                                                Root MSE          =     .01345
+
+--------------------------------------------------------------------------------
+               |               Robust
+        R_bajo |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+---------------+----------------------------------------------------------------
+Shock_FOMC_raw |  -.0200011   .0787106    -0.25   0.808    -.2125991    .1725969
+         _cons |    .001867   .0051898     0.36   0.731    -.0108319    .0145659
+--------------------------------------------------------------------------------
+
+FOMC MPS_ORTH con ventanas forward
+
+Ventana forward 1 días:
+GRUPO ALTO:
+
+Linear regression                               Number of obs     =          8
+                                                F(1, 6)           =       0.00
+                                                Prob > F          =     0.9531
+                                                R-squared         =     0.0006
+                                                Root MSE          =     .02013
+
+---------------------------------------------------------------------------------
+                |               Robust
+     fwd_alto_1 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |  -.0080142   .1306029    -0.06   0.953    -.3275878    .3115595
+          _cons |   .0045601    .006872     0.66   0.532     -.012255    .0213752
+---------------------------------------------------------------------------------
+GRUPO BAJO:
+
+Linear regression                               Number of obs     =          8
+                                                F(1, 6)           =       4.58
+                                                Prob > F          =     0.0760
+                                                R-squared         =     0.4050
+                                                Root MSE          =     .01095
+
+---------------------------------------------------------------------------------
+                |               Robust
+     fwd_bajo_1 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |  -.1519132   .0709475    -2.14   0.076    -.3255155     .021689
+          _cons |   .0079685   .0036133     2.21   0.070    -.0008729    .0168098
+---------------------------------------------------------------------------------
+
+Ventana forward 5 días:
+GRUPO ALTO:
+
+Linear regression                               Number of obs     =          8
+                                                F(1, 6)           =       0.81
+                                                Prob > F          =     0.4031
+                                                R-squared         =     0.1054
+                                                Root MSE          =     .00518
+
+---------------------------------------------------------------------------------
+                |               Robust
+     fwd_alto_5 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |  -.0298595   .0331965    -0.90   0.403    -.1110883    .0513693
+          _cons |   .0018064   .0017462     1.03   0.341    -.0024664    .0060792
+---------------------------------------------------------------------------------
+GRUPO BAJO:
+
+Linear regression                               Number of obs     =          8
+                                                F(1, 6)           =       5.15
+                                                Prob > F          =     0.0637
+                                                R-squared         =     0.3202
+                                                Root MSE          =     .00404
+
+---------------------------------------------------------------------------------
+                |               Robust
+     fwd_bajo_5 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |  -.0465474   .0205088    -2.27   0.064    -.0967305    .0036358
+          _cons |   .0014615   .0015763     0.93   0.390    -.0023956    .0053185
+---------------------------------------------------------------------------------
+
+Ventana forward 10 días:
+GRUPO ALTO:
+
+Linear regression                               Number of obs     =          8
+                                                F(1, 6)           =       1.50
+                                                Prob > F          =     0.2659
+                                                R-squared         =     0.1200
+                                                Root MSE          =     .00314
+
+---------------------------------------------------------------------------------
+                |               Robust
+    fwd_alto_10 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |  -.0194539   .0158586    -1.23   0.266    -.0582586    .0193507
+          _cons |   .0019436   .0011019     1.76   0.128    -.0007526    .0046398
+---------------------------------------------------------------------------------
+GRUPO BAJO:
+
+Linear regression                               Number of obs     =          8
+                                                F(1, 6)           =       8.34
+                                                Prob > F          =     0.0278
+                                                R-squared         =     0.1930
+                                                Root MSE          =     .00349
+
+---------------------------------------------------------------------------------
+                |               Robust
+    fwd_bajo_10 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |  -.0287029   .0099379    -2.89   0.028    -.0530199   -.0043858
+          _cons |   .0018569   .0012771     1.45   0.196    -.0012681    .0049819
+---------------------------------------------------------------------------------
+
+Ventana forward 20 días:
+GRUPO ALTO:
+
+Linear regression                               Number of obs     =          8
+                                                F(1, 6)           =       0.06
+                                                Prob > F          =     0.8178
+                                                R-squared         =     0.0032
+                                                Root MSE          =     .00248
+
+---------------------------------------------------------------------------------
+                |               Robust
+    fwd_alto_20 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |  -.0023583   .0098003    -0.24   0.818    -.0263387    .0216221
+          _cons |   .0015333   .0008674     1.77   0.128    -.0005892    .0036557
+---------------------------------------------------------------------------------
+GRUPO BAJO:
+
+Linear regression                               Number of obs     =          8
+                                                F(1, 6)           =       0.30
+                                                Prob > F          =     0.6033
+                                                R-squared         =     0.0164
+                                                Root MSE          =     .00249
+
+---------------------------------------------------------------------------------
+                |               Robust
+    fwd_bajo_20 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |  -.0054026   .0098536    -0.55   0.603    -.0295134    .0187082
+          _cons |   .0008591   .0009008     0.95   0.377     -.001345    .0030632
+---------------------------------------------------------------------------------
+
+GPR (mismo día)
+GRUPO ALTO AIIE:
+
+Regression with Newey-West standard errors      Number of obs     =        748
+maximum lag: 1                                  F(  1,       746) =       0.04
+                                                Prob > F          =     0.8372
+
+------------------------------------------------------------------------------
+             |             Newey-West
+      R_alto |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+   Shock_GPR |   1.57e-06   7.66e-06     0.21   0.837    -.0000135    .0000166
+       _cons |   .0010013   .0004358     2.30   0.022     .0001458    .0018568
+------------------------------------------------------------------------------
+GRUPO BAJO AIIE:
+
+Regression with Newey-West standard errors      Number of obs     =        748
+maximum lag: 1                                  F(  1,       746) =       0.24
+                                                Prob > F          =     0.6242
+
+------------------------------------------------------------------------------
+             |             Newey-West
+      R_bajo |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+   Shock_GPR |  -5.73e-06   .0000117    -0.49   0.624    -.0000287    .0000172
+       _cons |   .0012171   .0005673     2.15   0.032     .0001033    .0023308
+------------------------------------------------------------------------------
+
+EPU (mismo día)
+GRUPO ALTO AIIE:
+
+Regression with Newey-West standard errors      Number of obs     =        748
+maximum lag: 1                                  F(  1,       746) =       0.00
+                                                Prob > F          =     0.9913
+
+------------------------------------------------------------------------------
+             |             Newey-West
+      R_alto |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+   Shock_EPU |  -3.38e-08   3.12e-06    -0.01   0.991    -6.15e-06    6.08e-06
+       _cons |   .0010183   .0004471     2.28   0.023     .0001407     .001896
+------------------------------------------------------------------------------
+GRUPO BAJO AIIE:
+
+Regression with Newey-West standard errors      Number of obs     =        748
+maximum lag: 1                                  F(  1,       746) =       0.68
+                                                Prob > F          =     0.4098
+
+------------------------------------------------------------------------------
+             |             Newey-West
+      R_bajo |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+   Shock_EPU |  -4.02e-06   4.87e-06    -0.82   0.410    -.0000136    5.55e-06
+       _cons |   .0010923   .0005802     1.88   0.060    -.0000467    .0022313
+------------------------------------------------------------------------------
+
+NFP Surprise proxy
+Nota: Shock_NFP = actual_t - actual_{t-1}
+Shock_NFP_norm = normalizado por std excluyendo COVID 2020
+GRUPO ALTO AIIE:
+N = 32
+
+Linear regression                               Number of obs     =         32
+                                                F(1, 30)          =       0.75
+                                                Prob > F          =     0.3928
+                                                R-squared         =     0.0104
+                                                Root MSE          =     .01867
+
+--------------------------------------------------------------------------------
+               |               Robust
+        R_alto |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+---------------+----------------------------------------------------------------
+Shock_NFP_norm |  -.0023785   .0027431    -0.87   0.393    -.0079807    .0032237
+         _cons |   .0007139   .0033009     0.22   0.830    -.0060275    .0074553
+--------------------------------------------------------------------------------
+
+GRUPO BAJO AIIE:
+N = 32
+
+Linear regression                               Number of obs     =         32
+                                                F(1, 30)          =       0.03
+                                                Prob > F          =     0.8685
+                                                R-squared         =     0.0005
+                                                Root MSE          =     .01989
+
+--------------------------------------------------------------------------------
+               |               Robust
+        R_bajo |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+---------------+----------------------------------------------------------------
+Shock_NFP_norm |  -.0005423   .0032463    -0.17   0.868    -.0071722    .0060876
+         _cons |  -.0008892   .0035142    -0.25   0.802    -.0080662    .0062878
+--------------------------------------------------------------------------------
+
+NFP con ventanas forward
+
+Ventana forward 1 dias:
+GRUPO ALTO:
+
+Linear regression                               Number of obs     =         32
+                                                F(1, 30)          =       0.86
+                                                Prob > F          =     0.3615
+                                                R-squared         =     0.0164
+                                                Root MSE          =     .01122
+
+--------------------------------------------------------------------------------
+               |               Robust
+fwd_nfp_alto_1 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+---------------+----------------------------------------------------------------
+Shock_NFP_norm |   .0017949    .001937     0.93   0.362     -.002161    .0057508
+         _cons |   .0007987   .0019865     0.40   0.690    -.0032582    .0048557
+--------------------------------------------------------------------------------
+GRUPO BAJO:
+
+Linear regression                               Number of obs     =         32
+                                                F(1, 30)          =       0.19
+                                                Prob > F          =     0.6664
+                                                R-squared         =     0.0056
+                                                Root MSE          =     .01521
+
+--------------------------------------------------------------------------------
+               |               Robust
+fwd_nfp_bajo_1 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+---------------+----------------------------------------------------------------
+Shock_NFP_norm |   .0014103   .0032396     0.44   0.666    -.0052059    .0080265
+         _cons |   .0018102   .0026954     0.67   0.507    -.0036946     .007315
+--------------------------------------------------------------------------------
+
+Ventana forward 5 dias:
+GRUPO ALTO:
+
+Linear regression                               Number of obs     =         32
+                                                F(1, 30)          =      10.67
+                                                Prob > F          =     0.0027
+                                                R-squared         =     0.1869
+                                                Root MSE          =     .00456
+
+--------------------------------------------------------------------------------
+               |               Robust
+fwd_nfp_alto_5 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+---------------+----------------------------------------------------------------
+Shock_NFP_norm |   .0027094   .0008296     3.27   0.003     .0010152    .0044037
+         _cons |   .0033277   .0008059     4.13   0.000     .0016817    .0049737
+--------------------------------------------------------------------------------
+GRUPO BAJO:
+
+Linear regression                               Number of obs     =         32
+                                                F(1, 30)          =       0.43
+                                                Prob > F          =     0.5150
+                                                R-squared         =     0.0132
+                                                Root MSE          =     .00689
+
+--------------------------------------------------------------------------------
+               |               Robust
+fwd_nfp_bajo_5 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+---------------+----------------------------------------------------------------
+Shock_NFP_norm |     .00099   .0015024     0.66   0.515    -.0020783    .0040582
+         _cons |    .004113   .0012202     3.37   0.002      .001621    .0066051
+--------------------------------------------------------------------------------
+
+Ventana forward 10 dias:
+GRUPO ALTO:
+
+Linear regression                               Number of obs     =         32
+                                                F(1, 30)          =       7.89
+                                                Prob > F          =     0.0087
+                                                R-squared         =     0.1464
+                                                Root MSE          =     .00337
+
+--------------------------------------------------------------------------------
+               |               Robust
+fwd_nfp_alt~10 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+---------------+----------------------------------------------------------------
+Shock_NFP_norm |   .0017302    .000616     2.81   0.009     .0004722    .0029881
+         _cons |   .0017811   .0005963     2.99   0.006     .0005633    .0029989
+--------------------------------------------------------------------------------
+GRUPO BAJO:
+
+Linear regression                               Number of obs     =         32
+                                                F(1, 30)          =       0.21
+                                                Prob > F          =     0.6512
+                                                R-squared         =     0.0085
+                                                Root MSE          =     .00443
+
+--------------------------------------------------------------------------------
+               |               Robust
+fwd_nfp_baj~10 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+---------------+----------------------------------------------------------------
+Shock_NFP_norm |   .0005087   .0011138     0.46   0.651    -.0017661    .0027835
+         _cons |   .0020817   .0007833     2.66   0.012      .000482    .0036814
+--------------------------------------------------------------------------------
+
+Ventana forward 20 dias:
+GRUPO ALTO:
+
+Linear regression                               Number of obs     =         32
+                                                F(1, 30)          =       4.61
+                                                Prob > F          =     0.0401
+                                                R-squared         =     0.0829
+                                                Root MSE          =     .00296
+
+--------------------------------------------------------------------------------
+               |               Robust
+fwd_nfp_alt~20 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+---------------+----------------------------------------------------------------
+Shock_NFP_norm |   .0011044   .0005146     2.15   0.040     .0000535    .0021553
+         _cons |   .0011735   .0005239     2.24   0.033     .0001035    .0022435
+--------------------------------------------------------------------------------
+GRUPO BAJO:
+
+Linear regression                               Number of obs     =         32
+                                                F(1, 30)          =       0.28
+                                                Prob > F          =     0.5987
+                                                R-squared         =     0.0054
+                                                Root MSE          =     .00354
+
+--------------------------------------------------------------------------------
+               |               Robust
+fwd_nfp_baj~20 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+---------------+----------------------------------------------------------------
+Shock_NFP_norm |   .0003223   .0006058     0.53   0.599    -.0009149    .0015595
+         _cons |   .0014316   .0006263     2.29   0.030     .0001525    .0027108
+--------------------------------------------------------------------------------
+
+ANFCI - Chicago Fed Financial Conditions (semanal)
+GRUPO ALTO AIIE:
+  N = 151
+
+Linear regression                               Number of obs     =        151
+                                                F(1, 149)         =       4.13
+                                                Prob > F          =     0.0438
+                                                R-squared         =     0.0335
+                                                Root MSE          =     .01234
+
+------------------------------------------------------------------------------
+             |               Robust
+      R_alto |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+ Shock_ANFCI |  -.1779209   .0875166    -2.03   0.044    -.3508548   -.0049871
+       _cons |   .0009009   .0010557     0.85   0.395    -.0011852     .002987
+------------------------------------------------------------------------------
+GRUPO BAJO AIIE:
+  N = 151
+
+Linear regression                               Number of obs     =        151
+                                                F(1, 149)         =       6.61
+                                                Prob > F          =     0.0111
+                                                R-squared         =     0.0436
+                                                Root MSE          =     .01485
+
+------------------------------------------------------------------------------
+             |               Robust
+      R_bajo |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+ Shock_ANFCI |   -.245384   .0954649    -2.57   0.011     -.434024   -.0567441
+       _cons |  -.0002191   .0012586    -0.17   0.862    -.0027061    .0022679
+------------------------------------------------------------------------------
+
+VIX Spike (diario)
+GRUPO ALTO AIIE:
+N = 748
+
+Regression with Newey-West standard errors      Number of obs     =        748
+maximum lag: 1                                  F(  1,       746) =     103.23
+                                                Prob > F          =     0.0000
+
+------------------------------------------------------------------------------
+             |             Newey-West
+      R_alto |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+   Shock_VIX |  -.0044944   .0004423   -10.16   0.000    -.0053627    -.003626
+       _cons |   .0009696   .0003228     3.00   0.003     .0003358    .0016034
+------------------------------------------------------------------------------
+GRUPO BAJO AIIE:
+N = 748
+
+Regression with Newey-West standard errors      Number of obs     =        748
+maximum lag: 1                                  F(  1,       746) =      89.60
+                                                Prob > F          =     0.0000
+
+------------------------------------------------------------------------------
+             |             Newey-West
+      R_bajo |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+   Shock_VIX |  -.0062628   .0006616    -9.47   0.000    -.0075616   -.0049639
+       _cons |   .0010845   .0004313     2.51   0.012     .0002377    .0019312
+------------------------------------------------------------------------------
+
+. 
+. 
+. log close
+      name:  <unnamed>
+       log:  /Users/benjaminaunins/Desktop/FINAL TESIS/Tesis FINAL M1 MCW/Resultados_04a_Baseline_VW.log
+  log type:  text
+ closed on:  15 Jun 2026, 13:16:43
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

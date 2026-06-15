@@ -1,0 +1,2705 @@
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  /Users/benjaminaunins/Desktop/FINAL TESIS/Tesis FINAL M2 MCW/Resultados_Placebo_Beta_VW.log
+  log type:  text
+ opened on:  15 Jun 2026, 13:47:35
+
+. 
+. di "  TEST DE PLACEBO: MARKET BETA vs AIIE"
+  TEST DE PLACEBO: MARKET BETA vs AIIE
+
+. di "  Si AIIE ≠ ciclicalidad, los resultados deben diferir"
+  Si AIIE ≠ ciclicalidad, los resultados deben diferir
+
+. 
+. *CARGAR RETORNOS Y CONSTRUIR RETORNO DE MERCADO
+. 
+. import delimited "${returns}", clear varnames(1)
+(502 vars, 14117 obs)
+
+. 
+. 
+. gen double fecha = date(date, "YMD")
+
+. if fecha[1] == . {
+.     replace fecha = date(date, "DMY")
+. }
+
+. format fecha %td
+
+. drop date
+
+. order fecha
+
+. sort fecha
+
+. 
+. 
+. ds fecha, not
+amat   alle   awk    bsx    br     carr   cmg    fang   dlr    fe     fisv   eme    doc    gddy   jpm    ivz    l      maa    noc    nflx   o      q      phm    luv    tgt    tdg    ual    yum
+aig    amcr   amt    adm    bkr    ctsh   chtr   dash   stz    el     f      fast   hca    gnrc   key    keys   mas    mchp   nclh   payc   pg     rl     pfe    syf    sjm    vtr    vrtx   wtw
+apo    aph    akam   anet   bac    cfg    cdns   d      dow    ftnt   ew     gild   hst    gen    irm    jbl    lulu   mtd    pkg    nee    rjf    rost   rok    crm    sw     txt    tpl    xel
+abnb   abbv   goog   bldr   bro    c      clx    cpay   dva    fslr   ess    ben    holx   hsy    iex    kkr    len    meta   odfl   nvr    rf     ppl    pfg    solv   tpr    vtrs   tsn    wst
+alb    afl    bxp    avgo   avb    coin   cbre   cprt   dell   eog    fitb   ftv    foxa   fox    itw    hii    mtb    mtch   nxpi   pcar   pnw    dgx    sre    trgp   stt    vici   ups    wy
+ame    acn    app    ares   bx     chrw   cof    cmi    dpz    fico   exe    hwm    hal    gd     kvue   ibkr   met    lii    ndsn   nrg    rvty   pnc    ste    txn    tel    vmc    vrsn   wsm
+amgn   aapl   adp    azo    avy    cms    cvx    coo    dte    emr    es     gpc    hig    ice    idxx   podd   mmc    lw     psky   mos    pld    regn   ttwo   spg    sna    vz     vrsk   zbra
+axp    aep    aiz    bby    ato    cnc    cop    csx    etn    eqt    ea     gehc   it     ibm    intu   kmb    lvs    lmt    ndaq   nwsa   rmd    pnr    tmus   sbac   smci   vlo    unp    xyl
+a      amp    adsk   bfb    crl    schw   chd    duk    day    fis    fds    gs     hpq    jbht   iff    lrcx   ma     mkc    msci   nsc    psx    rop    sols   stx    trmb   gww    unh    wbd
+lnt    mmm    tech   bkng   ci     ccl    ctas   ctva   csgp   xom    ecl    hpe    hlt    kmi    jci    ip     tap    mck    omc    otis   psa    pool   ter    swk    v      ttd    usb    zts
+aos    algn   bmy    xyz    cmcsa  cinf   cl     cost   dal    eqr    eix    hsic   hum    incy   invh   mpc    mnst   mdlz   pltr   ms     pcg    pm     syy    sndk   ulta   vst    tmo    dis
+all    aon    blk    ball   csco   cnp    cor    dvn    ctra   eqix   expd   ge     hon    ir     klac   mdt    lin    ldos   nke    nue    rol    pwr    tsla   so     uhs    vlto   tfc    zbh
+adi    aes    acgl   t      cme    ko     dg     dri    de     eg     erie   has    gpn    jkhy   j      mlm    lyb    msft   nem    oxy    qcom   rtx    stld   rcl    udr    tjx    wmb    wfc
+amd    adbe   axon   bdx    ed     cat    dd     cvs    ceg    evrg   frt    hrl    hban   kim    intc   mrk    lyv    mcd    msi    panw   reg    pru    slb    sbux   tyl    uber   well   wynn
+amzn   apd    bk     bax    cpb    cah    glw    dxcm   crwd   exr    expe   hubb   fcx    kdp    lh     lly    mgm    nvda   nws    mco    rsg    hood   swks   shw    wab    uri    wat    wday
+apa    googl  ba     biib   cboe   cdw    dltr   dhr    ddog   ffiv   efx    hd     grmn   iqv    khc    mpwr   mrna   ni     orcl   orly   pep    pgr    snps   spgi   tsco   trv    wec
+abt    mo     aptv   bg     cb     cpt    dov    cci    epam   exc    elv    gl     gis    isrg   lhx    moh    mar    ntap   oke    ph     peg    ppg    tdy    syk    tt     wrb    wm
+are    aee    brkb   ajg    cag    cf     dhi    deck   fdx    etr    ebay   gm     gev    kr     jnj    low    mu     on     ntrs   payx   ptc    pypl   now    trow   wmt    tko    wdc
+
+. destring `r(varlist)', replace force
+amat already numeric; no replace
+aig already numeric; no replace
+apo already numeric; no replace
+abnb already numeric; no replace
+alb already numeric; no replace
+ame already numeric; no replace
+amgn already numeric; no replace
+axp already numeric; no replace
+a already numeric; no replace
+lnt already numeric; no replace
+aos already numeric; no replace
+all already numeric; no replace
+adi already numeric; no replace
+amd already numeric; no replace
+amzn already numeric; no replace
+apa already numeric; no replace
+abt already numeric; no replace
+are already numeric; no replace
+alle already numeric; no replace
+amcr already numeric; no replace
+aph already numeric; no replace
+abbv already numeric; no replace
+afl already numeric; no replace
+acn already numeric; no replace
+aapl already numeric; no replace
+aep already numeric; no replace
+amp already numeric; no replace
+mmm already numeric; no replace
+algn already numeric; no replace
+aon already numeric; no replace
+aes already numeric; no replace
+adbe already numeric; no replace
+apd already numeric; no replace
+googl already numeric; no replace
+mo already numeric; no replace
+aee already numeric; no replace
+awk already numeric; no replace
+amt already numeric; no replace
+akam already numeric; no replace
+goog already numeric; no replace
+bxp already numeric; no replace
+app already numeric; no replace
+adp already numeric; no replace
+aiz already numeric; no replace
+adsk already numeric; no replace
+tech already numeric; no replace
+bmy already numeric; no replace
+blk already numeric; no replace
+acgl already numeric; no replace
+axon already numeric; no replace
+bk already numeric; no replace
+ba already numeric; no replace
+aptv already numeric; no replace
+brkb already numeric; no replace
+bsx already numeric; no replace
+adm already numeric; no replace
+anet already numeric; no replace
+bldr already numeric; no replace
+avgo already numeric; no replace
+ares already numeric; no replace
+azo already numeric; no replace
+bby already numeric; no replace
+bfb already numeric; no replace
+bkng already numeric; no replace
+xyz already numeric; no replace
+ball already numeric; no replace
+t already numeric; no replace
+bdx already numeric; no replace
+bax already numeric; no replace
+biib already numeric; no replace
+bg already numeric; no replace
+ajg already numeric; no replace
+br already numeric; no replace
+bkr already numeric; no replace
+bac already numeric; no replace
+bro already numeric; no replace
+avb already numeric; no replace
+bx already numeric; no replace
+avy already numeric; no replace
+ato already numeric; no replace
+crl already numeric; no replace
+ci already numeric; no replace
+cmcsa already numeric; no replace
+csco already numeric; no replace
+cme already numeric; no replace
+ed already numeric; no replace
+cpb already numeric; no replace
+cboe already numeric; no replace
+cb already numeric; no replace
+cag already numeric; no replace
+carr already numeric; no replace
+ctsh already numeric; no replace
+cfg already numeric; no replace
+c already numeric; no replace
+coin already numeric; no replace
+chrw already numeric; no replace
+cms already numeric; no replace
+cnc already numeric; no replace
+schw already numeric; no replace
+ccl already numeric; no replace
+cinf already numeric; no replace
+cnp already numeric; no replace
+ko already numeric; no replace
+cat already numeric; no replace
+cah already numeric; no replace
+cdw already numeric; no replace
+cpt already numeric; no replace
+cf already numeric; no replace
+cmg already numeric; no replace
+chtr already numeric; no replace
+cdns already numeric; no replace
+clx already numeric; no replace
+cbre already numeric; no replace
+cof already numeric; no replace
+cvx already numeric; no replace
+cop already numeric; no replace
+chd already numeric; no replace
+ctas already numeric; no replace
+cl already numeric; no replace
+cor already numeric; no replace
+dg already numeric; no replace
+dd already numeric; no replace
+glw already numeric; no replace
+dltr already numeric; no replace
+dov already numeric; no replace
+dhi already numeric; no replace
+fang already numeric; no replace
+dash already numeric; no replace
+d already numeric; no replace
+cpay already numeric; no replace
+cprt already numeric; no replace
+cmi already numeric; no replace
+coo already numeric; no replace
+csx already numeric; no replace
+duk already numeric; no replace
+ctva already numeric; no replace
+cost already numeric; no replace
+dvn already numeric; no replace
+dri already numeric; no replace
+cvs already numeric; no replace
+dxcm already numeric; no replace
+dhr already numeric; no replace
+cci already numeric; no replace
+deck already numeric; no replace
+dlr already numeric; no replace
+stz already numeric; no replace
+dow already numeric; no replace
+dva already numeric; no replace
+dell already numeric; no replace
+dpz already numeric; no replace
+dte already numeric; no replace
+etn already numeric; no replace
+day already numeric; no replace
+csgp already numeric; no replace
+dal already numeric; no replace
+ctra already numeric; no replace
+de already numeric; no replace
+ceg already numeric; no replace
+crwd already numeric; no replace
+ddog already numeric; no replace
+epam already numeric; no replace
+fdx already numeric; no replace
+fe already numeric; no replace
+el already numeric; no replace
+ftnt already numeric; no replace
+fslr already numeric; no replace
+eog already numeric; no replace
+fico already numeric; no replace
+emr already numeric; no replace
+eqt already numeric; no replace
+fis already numeric; no replace
+xom already numeric; no replace
+eqr already numeric; no replace
+eqix already numeric; no replace
+eg already numeric; no replace
+evrg already numeric; no replace
+exr already numeric; no replace
+ffiv already numeric; no replace
+exc already numeric; no replace
+etr already numeric; no replace
+fisv already numeric; no replace
+f already numeric; no replace
+ew already numeric; no replace
+ess already numeric; no replace
+fitb already numeric; no replace
+exe already numeric; no replace
+es already numeric; no replace
+ea already numeric; no replace
+fds already numeric; no replace
+ecl already numeric; no replace
+eix already numeric; no replace
+expd already numeric; no replace
+erie already numeric; no replace
+frt already numeric; no replace
+expe already numeric; no replace
+efx already numeric; no replace
+elv already numeric; no replace
+ebay already numeric; no replace
+eme already numeric; no replace
+fast already numeric; no replace
+gild already numeric; no replace
+ben already numeric; no replace
+ftv already numeric; no replace
+hwm already numeric; no replace
+gpc already numeric; no replace
+gehc already numeric; no replace
+gs already numeric; no replace
+hpe already numeric; no replace
+hsic already numeric; no replace
+ge already numeric; no replace
+has already numeric; no replace
+hrl already numeric; no replace
+hubb already numeric; no replace
+hd already numeric; no replace
+gl already numeric; no replace
+gm already numeric; no replace
+doc already numeric; no replace
+hca already numeric; no replace
+hst already numeric; no replace
+holx already numeric; no replace
+foxa already numeric; no replace
+hal already numeric; no replace
+hig already numeric; no replace
+it already numeric; no replace
+hpq already numeric; no replace
+hlt already numeric; no replace
+hum already numeric; no replace
+hon already numeric; no replace
+gpn already numeric; no replace
+hban already numeric; no replace
+fcx already numeric; no replace
+grmn already numeric; no replace
+gis already numeric; no replace
+gev already numeric; no replace
+gddy already numeric; no replace
+gnrc already numeric; no replace
+gen already numeric; no replace
+hsy already numeric; no replace
+fox already numeric; no replace
+gd already numeric; no replace
+ice already numeric; no replace
+ibm already numeric; no replace
+jbht already numeric; no replace
+kmi already numeric; no replace
+incy already numeric; no replace
+ir already numeric; no replace
+jkhy already numeric; no replace
+kim already numeric; no replace
+kdp already numeric; no replace
+iqv already numeric; no replace
+isrg already numeric; no replace
+kr already numeric; no replace
+jpm already numeric; no replace
+key already numeric; no replace
+irm already numeric; no replace
+iex already numeric; no replace
+itw already numeric; no replace
+kvue already numeric; no replace
+idxx already numeric; no replace
+intu already numeric; no replace
+iff already numeric; no replace
+jci already numeric; no replace
+invh already numeric; no replace
+klac already numeric; no replace
+j already numeric; no replace
+intc already numeric; no replace
+lh already numeric; no replace
+khc already numeric; no replace
+lhx already numeric; no replace
+jnj already numeric; no replace
+ivz already numeric; no replace
+keys already numeric; no replace
+jbl already numeric; no replace
+kkr already numeric; no replace
+hii already numeric; no replace
+ibkr already numeric; no replace
+podd already numeric; no replace
+kmb already numeric; no replace
+lrcx already numeric; no replace
+ip already numeric; no replace
+mpc already numeric; no replace
+mdt already numeric; no replace
+mlm already numeric; no replace
+mrk already numeric; no replace
+lly already numeric; no replace
+mpwr already numeric; no replace
+moh already numeric; no replace
+low already numeric; no replace
+l already numeric; no replace
+mas already numeric; no replace
+lulu already numeric; no replace
+len already numeric; no replace
+mtb already numeric; no replace
+met already numeric; no replace
+mmc already numeric; no replace
+lvs already numeric; no replace
+ma already numeric; no replace
+tap already numeric; no replace
+mnst already numeric; no replace
+lin already numeric; no replace
+lyb already numeric; no replace
+lyv already numeric; no replace
+mgm already numeric; no replace
+mrna already numeric; no replace
+mar already numeric; no replace
+mu already numeric; no replace
+maa already numeric; no replace
+mchp already numeric; no replace
+mtd already numeric; no replace
+meta already numeric; no replace
+mtch already numeric; no replace
+lii already numeric; no replace
+lw already numeric; no replace
+lmt already numeric; no replace
+mkc already numeric; no replace
+mck already numeric; no replace
+mdlz already numeric; no replace
+ldos already numeric; no replace
+msft already numeric; no replace
+mcd already numeric; no replace
+nvda already numeric; no replace
+ni already numeric; no replace
+ntap already numeric; no replace
+on already numeric; no replace
+noc already numeric; no replace
+nclh already numeric; no replace
+pkg already numeric; no replace
+odfl already numeric; no replace
+nxpi already numeric; no replace
+ndsn already numeric; no replace
+psky already numeric; no replace
+ndaq already numeric; no replace
+msci already numeric; no replace
+omc already numeric; no replace
+pltr already numeric; no replace
+nke already numeric; no replace
+nem already numeric; no replace
+msi already numeric; no replace
+nws already numeric; no replace
+orcl already numeric; no replace
+oke already numeric; no replace
+ntrs already numeric; no replace
+nflx already numeric; no replace
+payc already numeric; no replace
+nee already numeric; no replace
+nvr already numeric; no replace
+pcar already numeric; no replace
+nrg already numeric; no replace
+mos already numeric; no replace
+nwsa already numeric; no replace
+nsc already numeric; no replace
+otis already numeric; no replace
+ms already numeric; no replace
+nue already numeric; no replace
+oxy already numeric; no replace
+panw already numeric; no replace
+mco already numeric; no replace
+orly already numeric; no replace
+ph already numeric; no replace
+payx already numeric; no replace
+o already numeric; no replace
+pg already numeric; no replace
+rjf already numeric; no replace
+rf already numeric; no replace
+pnw already numeric; no replace
+rvty already numeric; no replace
+pld already numeric; no replace
+rmd already numeric; no replace
+psx already numeric; no replace
+psa already numeric; no replace
+pcg already numeric; no replace
+rol already numeric; no replace
+qcom already numeric; no replace
+reg already numeric; no replace
+rsg already numeric; no replace
+pep already numeric; no replace
+peg already numeric; no replace
+ptc already numeric; no replace
+q already numeric; no replace
+rl already numeric; no replace
+rost already numeric; no replace
+ppl already numeric; no replace
+dgx already numeric; no replace
+pnc already numeric; no replace
+regn already numeric; no replace
+pnr already numeric; no replace
+rop already numeric; no replace
+pool already numeric; no replace
+pm already numeric; no replace
+pwr already numeric; no replace
+rtx already numeric; no replace
+pru already numeric; no replace
+hood already numeric; no replace
+pgr already numeric; no replace
+ppg already numeric; no replace
+pypl already numeric; no replace
+phm already numeric; no replace
+pfe already numeric; no replace
+rok already numeric; no replace
+pfg already numeric; no replace
+sre already numeric; no replace
+ste already numeric; no replace
+ttwo already numeric; no replace
+tmus already numeric; no replace
+sols already numeric; no replace
+ter already numeric; no replace
+syy already numeric; no replace
+tsla already numeric; no replace
+stld already numeric; no replace
+slb already numeric; no replace
+swks already numeric; no replace
+snps already numeric; no replace
+tdy already numeric; no replace
+now already numeric; no replace
+luv already numeric; no replace
+syf already numeric; no replace
+crm already numeric; no replace
+solv already numeric; no replace
+trgp already numeric; no replace
+txn already numeric; no replace
+spg already numeric; no replace
+sbac already numeric; no replace
+stx already numeric; no replace
+swk already numeric; no replace
+sndk already numeric; no replace
+so already numeric; no replace
+rcl already numeric; no replace
+sbux already numeric; no replace
+shw already numeric; no replace
+spgi already numeric; no replace
+syk already numeric; no replace
+trow already numeric; no replace
+tgt already numeric; no replace
+sjm already numeric; no replace
+sw already numeric; no replace
+tpr already numeric; no replace
+stt already numeric; no replace
+tel already numeric; no replace
+sna already numeric; no replace
+smci already numeric; no replace
+trmb already numeric; no replace
+v already numeric; no replace
+ulta already numeric; no replace
+uhs already numeric; no replace
+udr already numeric; no replace
+tyl already numeric; no replace
+wab already numeric; no replace
+tsco already numeric; no replace
+tt already numeric; no replace
+wmt already numeric; no replace
+tdg already numeric; no replace
+vtr already numeric; no replace
+txt already numeric; no replace
+vtrs already numeric; no replace
+vici already numeric; no replace
+vmc already numeric; no replace
+vz already numeric; no replace
+vlo already numeric; no replace
+gww already numeric; no replace
+ttd already numeric; no replace
+vst already numeric; no replace
+vlto already numeric; no replace
+tjx already numeric; no replace
+uber already numeric; no replace
+uri already numeric; no replace
+trv already numeric; no replace
+wrb already numeric; no replace
+tko already numeric; no replace
+ual already numeric; no replace
+vrtx already numeric; no replace
+tpl already numeric; no replace
+tsn already numeric; no replace
+ups already numeric; no replace
+vrsn already numeric; no replace
+vrsk already numeric; no replace
+unp already numeric; no replace
+unh already numeric; no replace
+usb already numeric; no replace
+tmo already numeric; no replace
+tfc already numeric; no replace
+wmb already numeric; no replace
+well already numeric; no replace
+wat already numeric; no replace
+wec already numeric; no replace
+wm already numeric; no replace
+wdc already numeric; no replace
+yum already numeric; no replace
+wtw already numeric; no replace
+xel already numeric; no replace
+wst already numeric; no replace
+wy already numeric; no replace
+wsm already numeric; no replace
+zbra already numeric; no replace
+xyl already numeric; no replace
+wbd already numeric; no replace
+zts already numeric; no replace
+dis already numeric; no replace
+zbh already numeric; no replace
+wfc already numeric; no replace
+wynn already numeric; no replace
+wday already numeric; no replace
+
+. 
+. drop if fecha < td(28oct2002)
+(8,289 observations deleted)
+
+. 
+. di "Observaciones tras filtrar muestra: " _N
+Observaciones tras filtrar muestra: 5828
+
+. 
+. ds fecha, not
+amat   alle   awk    bsx    br     carr   cmg    fang   dlr    fe     fisv   eme    doc    gddy   jpm    ivz    l      maa    noc    nflx   o      q      phm    luv    tgt    tdg    ual    yum
+aig    amcr   amt    adm    bkr    ctsh   chtr   dash   stz    el     f      fast   hca    gnrc   key    keys   mas    mchp   nclh   payc   pg     rl     pfe    syf    sjm    vtr    vrtx   wtw
+apo    aph    akam   anet   bac    cfg    cdns   d      dow    ftnt   ew     gild   hst    gen    irm    jbl    lulu   mtd    pkg    nee    rjf    rost   rok    crm    sw     txt    tpl    xel
+abnb   abbv   goog   bldr   bro    c      clx    cpay   dva    fslr   ess    ben    holx   hsy    iex    kkr    len    meta   odfl   nvr    rf     ppl    pfg    solv   tpr    vtrs   tsn    wst
+alb    afl    bxp    avgo   avb    coin   cbre   cprt   dell   eog    fitb   ftv    foxa   fox    itw    hii    mtb    mtch   nxpi   pcar   pnw    dgx    sre    trgp   stt    vici   ups    wy
+ame    acn    app    ares   bx     chrw   cof    cmi    dpz    fico   exe    hwm    hal    gd     kvue   ibkr   met    lii    ndsn   nrg    rvty   pnc    ste    txn    tel    vmc    vrsn   wsm
+amgn   aapl   adp    azo    avy    cms    cvx    coo    dte    emr    es     gpc    hig    ice    idxx   podd   mmc    lw     psky   mos    pld    regn   ttwo   spg    sna    vz     vrsk   zbra
+axp    aep    aiz    bby    ato    cnc    cop    csx    etn    eqt    ea     gehc   it     ibm    intu   kmb    lvs    lmt    ndaq   nwsa   rmd    pnr    tmus   sbac   smci   vlo    unp    xyl
+a      amp    adsk   bfb    crl    schw   chd    duk    day    fis    fds    gs     hpq    jbht   iff    lrcx   ma     mkc    msci   nsc    psx    rop    sols   stx    trmb   gww    unh    wbd
+lnt    mmm    tech   bkng   ci     ccl    ctas   ctva   csgp   xom    ecl    hpe    hlt    kmi    jci    ip     tap    mck    omc    otis   psa    pool   ter    swk    v      ttd    usb    zts
+aos    algn   bmy    xyz    cmcsa  cinf   cl     cost   dal    eqr    eix    hsic   hum    incy   invh   mpc    mnst   mdlz   pltr   ms     pcg    pm     syy    sndk   ulta   vst    tmo    dis
+all    aon    blk    ball   csco   cnp    cor    dvn    ctra   eqix   expd   ge     hon    ir     klac   mdt    lin    ldos   nke    nue    rol    pwr    tsla   so     uhs    vlto   tfc    zbh
+adi    aes    acgl   t      cme    ko     dg     dri    de     eg     erie   has    gpn    jkhy   j      mlm    lyb    msft   nem    oxy    qcom   rtx    stld   rcl    udr    tjx    wmb    wfc
+amd    adbe   axon   bdx    ed     cat    dd     cvs    ceg    evrg   frt    hrl    hban   kim    intc   mrk    lyv    mcd    msi    panw   reg    pru    slb    sbux   tyl    uber   well   wynn
+amzn   apd    bk     bax    cpb    cah    glw    dxcm   crwd   exr    expe   hubb   fcx    kdp    lh     lly    mgm    nvda   nws    mco    rsg    hood   swks   shw    wab    uri    wat    wday
+apa    googl  ba     biib   cboe   cdw    dltr   dhr    ddog   ffiv   efx    hd     grmn   iqv    khc    mpwr   mrna   ni     orcl   orly   pep    pgr    snps   spgi   tsco   trv    wec
+abt    mo     aptv   bg     cb     cpt    dov    cci    epam   exc    elv    gl     gis    isrg   lhx    moh    mar    ntap   oke    ph     peg    ppg    tdy    syk    tt     wrb    wm
+are    aee    brkb   ajg    cag    cf     dhi    deck   fdx    etr    ebay   gm     gev    kr     jnj    low    mu     on     ntrs   payx   ptc    pypl   now    trow   wmt    tko    wdc
+
+. egen R_mkt = rowmean(`r(varlist)')
+
+. 
+. di ""
+
+
+. di "=== RETORNO DE MERCADO CONSTRUIDO ==="
+=== RETORNO DE MERCADO CONSTRUIDO ===
+
+. summ R_mkt, detail
+
+                            R_mkt
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%    -.0342203      -.1271926
+ 5%    -.0175855      -.1027419
+10%    -.0118655      -.1005757       Obs               5,828
+25%    -.0043937      -.0932109       Sum of Wgt.       5,828
+
+50%     .0011062                      Mean           .0007381
+                        Largest       Std. Dev.      .0125102
+75%     .0064356       .0856617
+90%     .0127893       .0976081       Variance       .0001565
+95%     .0179643       .1122638       Skewness      -.2443294
+99%      .034387       .1123902       Kurtosis       15.29782
+
+. 
+. keep fecha R_mkt
+
+. tempfile mercado
+
+. save `mercado', replace
+(note: file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.000001 not found)
+file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.000001 saved
+
+. 
+. *CALCULAR BETA PARA CADA FIRMA DEL DISEÑO DE PAULA
+. 
+. 
+. import delimited "${returns}", clear varnames(1)
+(502 vars, 14117 obs)
+
+. 
+. gen double fecha = date(date, "YMD")
+
+. if fecha[1] == . {
+.     replace fecha = date(date, "DMY")
+. }
+
+. format fecha %td
+
+. drop date
+
+. order fecha
+
+. sort fecha
+
+. 
+. ds fecha, not
+amat   alle   awk    bsx    br     carr   cmg    fang   dlr    fe     fisv   eme    doc    gddy   jpm    ivz    l      maa    noc    nflx   o      q      phm    luv    tgt    tdg    ual    yum
+aig    amcr   amt    adm    bkr    ctsh   chtr   dash   stz    el     f      fast   hca    gnrc   key    keys   mas    mchp   nclh   payc   pg     rl     pfe    syf    sjm    vtr    vrtx   wtw
+apo    aph    akam   anet   bac    cfg    cdns   d      dow    ftnt   ew     gild   hst    gen    irm    jbl    lulu   mtd    pkg    nee    rjf    rost   rok    crm    sw     txt    tpl    xel
+abnb   abbv   goog   bldr   bro    c      clx    cpay   dva    fslr   ess    ben    holx   hsy    iex    kkr    len    meta   odfl   nvr    rf     ppl    pfg    solv   tpr    vtrs   tsn    wst
+alb    afl    bxp    avgo   avb    coin   cbre   cprt   dell   eog    fitb   ftv    foxa   fox    itw    hii    mtb    mtch   nxpi   pcar   pnw    dgx    sre    trgp   stt    vici   ups    wy
+ame    acn    app    ares   bx     chrw   cof    cmi    dpz    fico   exe    hwm    hal    gd     kvue   ibkr   met    lii    ndsn   nrg    rvty   pnc    ste    txn    tel    vmc    vrsn   wsm
+amgn   aapl   adp    azo    avy    cms    cvx    coo    dte    emr    es     gpc    hig    ice    idxx   podd   mmc    lw     psky   mos    pld    regn   ttwo   spg    sna    vz     vrsk   zbra
+axp    aep    aiz    bby    ato    cnc    cop    csx    etn    eqt    ea     gehc   it     ibm    intu   kmb    lvs    lmt    ndaq   nwsa   rmd    pnr    tmus   sbac   smci   vlo    unp    xyl
+a      amp    adsk   bfb    crl    schw   chd    duk    day    fis    fds    gs     hpq    jbht   iff    lrcx   ma     mkc    msci   nsc    psx    rop    sols   stx    trmb   gww    unh    wbd
+lnt    mmm    tech   bkng   ci     ccl    ctas   ctva   csgp   xom    ecl    hpe    hlt    kmi    jci    ip     tap    mck    omc    otis   psa    pool   ter    swk    v      ttd    usb    zts
+aos    algn   bmy    xyz    cmcsa  cinf   cl     cost   dal    eqr    eix    hsic   hum    incy   invh   mpc    mnst   mdlz   pltr   ms     pcg    pm     syy    sndk   ulta   vst    tmo    dis
+all    aon    blk    ball   csco   cnp    cor    dvn    ctra   eqix   expd   ge     hon    ir     klac   mdt    lin    ldos   nke    nue    rol    pwr    tsla   so     uhs    vlto   tfc    zbh
+adi    aes    acgl   t      cme    ko     dg     dri    de     eg     erie   has    gpn    jkhy   j      mlm    lyb    msft   nem    oxy    qcom   rtx    stld   rcl    udr    tjx    wmb    wfc
+amd    adbe   axon   bdx    ed     cat    dd     cvs    ceg    evrg   frt    hrl    hban   kim    intc   mrk    lyv    mcd    msi    panw   reg    pru    slb    sbux   tyl    uber   well   wynn
+amzn   apd    bk     bax    cpb    cah    glw    dxcm   crwd   exr    expe   hubb   fcx    kdp    lh     lly    mgm    nvda   nws    mco    rsg    hood   swks   shw    wab    uri    wat    wday
+apa    googl  ba     biib   cboe   cdw    dltr   dhr    ddog   ffiv   efx    hd     grmn   iqv    khc    mpwr   mrna   ni     orcl   orly   pep    pgr    snps   spgi   tsco   trv    wec
+abt    mo     aptv   bg     cb     cpt    dov    cci    epam   exc    elv    gl     gis    isrg   lhx    moh    mar    ntap   oke    ph     peg    ppg    tdy    syk    tt     wrb    wm
+are    aee    brkb   ajg    cag    cf     dhi    deck   fdx    etr    ebay   gm     gev    kr     jnj    low    mu     on     ntrs   payx   ptc    pypl   now    trow   wmt    tko    wdc
+
+. destring `r(varlist)', replace force
+amat already numeric; no replace
+aig already numeric; no replace
+apo already numeric; no replace
+abnb already numeric; no replace
+alb already numeric; no replace
+ame already numeric; no replace
+amgn already numeric; no replace
+axp already numeric; no replace
+a already numeric; no replace
+lnt already numeric; no replace
+aos already numeric; no replace
+all already numeric; no replace
+adi already numeric; no replace
+amd already numeric; no replace
+amzn already numeric; no replace
+apa already numeric; no replace
+abt already numeric; no replace
+are already numeric; no replace
+alle already numeric; no replace
+amcr already numeric; no replace
+aph already numeric; no replace
+abbv already numeric; no replace
+afl already numeric; no replace
+acn already numeric; no replace
+aapl already numeric; no replace
+aep already numeric; no replace
+amp already numeric; no replace
+mmm already numeric; no replace
+algn already numeric; no replace
+aon already numeric; no replace
+aes already numeric; no replace
+adbe already numeric; no replace
+apd already numeric; no replace
+googl already numeric; no replace
+mo already numeric; no replace
+aee already numeric; no replace
+awk already numeric; no replace
+amt already numeric; no replace
+akam already numeric; no replace
+goog already numeric; no replace
+bxp already numeric; no replace
+app already numeric; no replace
+adp already numeric; no replace
+aiz already numeric; no replace
+adsk already numeric; no replace
+tech already numeric; no replace
+bmy already numeric; no replace
+blk already numeric; no replace
+acgl already numeric; no replace
+axon already numeric; no replace
+bk already numeric; no replace
+ba already numeric; no replace
+aptv already numeric; no replace
+brkb already numeric; no replace
+bsx already numeric; no replace
+adm already numeric; no replace
+anet already numeric; no replace
+bldr already numeric; no replace
+avgo already numeric; no replace
+ares already numeric; no replace
+azo already numeric; no replace
+bby already numeric; no replace
+bfb already numeric; no replace
+bkng already numeric; no replace
+xyz already numeric; no replace
+ball already numeric; no replace
+t already numeric; no replace
+bdx already numeric; no replace
+bax already numeric; no replace
+biib already numeric; no replace
+bg already numeric; no replace
+ajg already numeric; no replace
+br already numeric; no replace
+bkr already numeric; no replace
+bac already numeric; no replace
+bro already numeric; no replace
+avb already numeric; no replace
+bx already numeric; no replace
+avy already numeric; no replace
+ato already numeric; no replace
+crl already numeric; no replace
+ci already numeric; no replace
+cmcsa already numeric; no replace
+csco already numeric; no replace
+cme already numeric; no replace
+ed already numeric; no replace
+cpb already numeric; no replace
+cboe already numeric; no replace
+cb already numeric; no replace
+cag already numeric; no replace
+carr already numeric; no replace
+ctsh already numeric; no replace
+cfg already numeric; no replace
+c already numeric; no replace
+coin already numeric; no replace
+chrw already numeric; no replace
+cms already numeric; no replace
+cnc already numeric; no replace
+schw already numeric; no replace
+ccl already numeric; no replace
+cinf already numeric; no replace
+cnp already numeric; no replace
+ko already numeric; no replace
+cat already numeric; no replace
+cah already numeric; no replace
+cdw already numeric; no replace
+cpt already numeric; no replace
+cf already numeric; no replace
+cmg already numeric; no replace
+chtr already numeric; no replace
+cdns already numeric; no replace
+clx already numeric; no replace
+cbre already numeric; no replace
+cof already numeric; no replace
+cvx already numeric; no replace
+cop already numeric; no replace
+chd already numeric; no replace
+ctas already numeric; no replace
+cl already numeric; no replace
+cor already numeric; no replace
+dg already numeric; no replace
+dd already numeric; no replace
+glw already numeric; no replace
+dltr already numeric; no replace
+dov already numeric; no replace
+dhi already numeric; no replace
+fang already numeric; no replace
+dash already numeric; no replace
+d already numeric; no replace
+cpay already numeric; no replace
+cprt already numeric; no replace
+cmi already numeric; no replace
+coo already numeric; no replace
+csx already numeric; no replace
+duk already numeric; no replace
+ctva already numeric; no replace
+cost already numeric; no replace
+dvn already numeric; no replace
+dri already numeric; no replace
+cvs already numeric; no replace
+dxcm already numeric; no replace
+dhr already numeric; no replace
+cci already numeric; no replace
+deck already numeric; no replace
+dlr already numeric; no replace
+stz already numeric; no replace
+dow already numeric; no replace
+dva already numeric; no replace
+dell already numeric; no replace
+dpz already numeric; no replace
+dte already numeric; no replace
+etn already numeric; no replace
+day already numeric; no replace
+csgp already numeric; no replace
+dal already numeric; no replace
+ctra already numeric; no replace
+de already numeric; no replace
+ceg already numeric; no replace
+crwd already numeric; no replace
+ddog already numeric; no replace
+epam already numeric; no replace
+fdx already numeric; no replace
+fe already numeric; no replace
+el already numeric; no replace
+ftnt already numeric; no replace
+fslr already numeric; no replace
+eog already numeric; no replace
+fico already numeric; no replace
+emr already numeric; no replace
+eqt already numeric; no replace
+fis already numeric; no replace
+xom already numeric; no replace
+eqr already numeric; no replace
+eqix already numeric; no replace
+eg already numeric; no replace
+evrg already numeric; no replace
+exr already numeric; no replace
+ffiv already numeric; no replace
+exc already numeric; no replace
+etr already numeric; no replace
+fisv already numeric; no replace
+f already numeric; no replace
+ew already numeric; no replace
+ess already numeric; no replace
+fitb already numeric; no replace
+exe already numeric; no replace
+es already numeric; no replace
+ea already numeric; no replace
+fds already numeric; no replace
+ecl already numeric; no replace
+eix already numeric; no replace
+expd already numeric; no replace
+erie already numeric; no replace
+frt already numeric; no replace
+expe already numeric; no replace
+efx already numeric; no replace
+elv already numeric; no replace
+ebay already numeric; no replace
+eme already numeric; no replace
+fast already numeric; no replace
+gild already numeric; no replace
+ben already numeric; no replace
+ftv already numeric; no replace
+hwm already numeric; no replace
+gpc already numeric; no replace
+gehc already numeric; no replace
+gs already numeric; no replace
+hpe already numeric; no replace
+hsic already numeric; no replace
+ge already numeric; no replace
+has already numeric; no replace
+hrl already numeric; no replace
+hubb already numeric; no replace
+hd already numeric; no replace
+gl already numeric; no replace
+gm already numeric; no replace
+doc already numeric; no replace
+hca already numeric; no replace
+hst already numeric; no replace
+holx already numeric; no replace
+foxa already numeric; no replace
+hal already numeric; no replace
+hig already numeric; no replace
+it already numeric; no replace
+hpq already numeric; no replace
+hlt already numeric; no replace
+hum already numeric; no replace
+hon already numeric; no replace
+gpn already numeric; no replace
+hban already numeric; no replace
+fcx already numeric; no replace
+grmn already numeric; no replace
+gis already numeric; no replace
+gev already numeric; no replace
+gddy already numeric; no replace
+gnrc already numeric; no replace
+gen already numeric; no replace
+hsy already numeric; no replace
+fox already numeric; no replace
+gd already numeric; no replace
+ice already numeric; no replace
+ibm already numeric; no replace
+jbht already numeric; no replace
+kmi already numeric; no replace
+incy already numeric; no replace
+ir already numeric; no replace
+jkhy already numeric; no replace
+kim already numeric; no replace
+kdp already numeric; no replace
+iqv already numeric; no replace
+isrg already numeric; no replace
+kr already numeric; no replace
+jpm already numeric; no replace
+key already numeric; no replace
+irm already numeric; no replace
+iex already numeric; no replace
+itw already numeric; no replace
+kvue already numeric; no replace
+idxx already numeric; no replace
+intu already numeric; no replace
+iff already numeric; no replace
+jci already numeric; no replace
+invh already numeric; no replace
+klac already numeric; no replace
+j already numeric; no replace
+intc already numeric; no replace
+lh already numeric; no replace
+khc already numeric; no replace
+lhx already numeric; no replace
+jnj already numeric; no replace
+ivz already numeric; no replace
+keys already numeric; no replace
+jbl already numeric; no replace
+kkr already numeric; no replace
+hii already numeric; no replace
+ibkr already numeric; no replace
+podd already numeric; no replace
+kmb already numeric; no replace
+lrcx already numeric; no replace
+ip already numeric; no replace
+mpc already numeric; no replace
+mdt already numeric; no replace
+mlm already numeric; no replace
+mrk already numeric; no replace
+lly already numeric; no replace
+mpwr already numeric; no replace
+moh already numeric; no replace
+low already numeric; no replace
+l already numeric; no replace
+mas already numeric; no replace
+lulu already numeric; no replace
+len already numeric; no replace
+mtb already numeric; no replace
+met already numeric; no replace
+mmc already numeric; no replace
+lvs already numeric; no replace
+ma already numeric; no replace
+tap already numeric; no replace
+mnst already numeric; no replace
+lin already numeric; no replace
+lyb already numeric; no replace
+lyv already numeric; no replace
+mgm already numeric; no replace
+mrna already numeric; no replace
+mar already numeric; no replace
+mu already numeric; no replace
+maa already numeric; no replace
+mchp already numeric; no replace
+mtd already numeric; no replace
+meta already numeric; no replace
+mtch already numeric; no replace
+lii already numeric; no replace
+lw already numeric; no replace
+lmt already numeric; no replace
+mkc already numeric; no replace
+mck already numeric; no replace
+mdlz already numeric; no replace
+ldos already numeric; no replace
+msft already numeric; no replace
+mcd already numeric; no replace
+nvda already numeric; no replace
+ni already numeric; no replace
+ntap already numeric; no replace
+on already numeric; no replace
+noc already numeric; no replace
+nclh already numeric; no replace
+pkg already numeric; no replace
+odfl already numeric; no replace
+nxpi already numeric; no replace
+ndsn already numeric; no replace
+psky already numeric; no replace
+ndaq already numeric; no replace
+msci already numeric; no replace
+omc already numeric; no replace
+pltr already numeric; no replace
+nke already numeric; no replace
+nem already numeric; no replace
+msi already numeric; no replace
+nws already numeric; no replace
+orcl already numeric; no replace
+oke already numeric; no replace
+ntrs already numeric; no replace
+nflx already numeric; no replace
+payc already numeric; no replace
+nee already numeric; no replace
+nvr already numeric; no replace
+pcar already numeric; no replace
+nrg already numeric; no replace
+mos already numeric; no replace
+nwsa already numeric; no replace
+nsc already numeric; no replace
+otis already numeric; no replace
+ms already numeric; no replace
+nue already numeric; no replace
+oxy already numeric; no replace
+panw already numeric; no replace
+mco already numeric; no replace
+orly already numeric; no replace
+ph already numeric; no replace
+payx already numeric; no replace
+o already numeric; no replace
+pg already numeric; no replace
+rjf already numeric; no replace
+rf already numeric; no replace
+pnw already numeric; no replace
+rvty already numeric; no replace
+pld already numeric; no replace
+rmd already numeric; no replace
+psx already numeric; no replace
+psa already numeric; no replace
+pcg already numeric; no replace
+rol already numeric; no replace
+qcom already numeric; no replace
+reg already numeric; no replace
+rsg already numeric; no replace
+pep already numeric; no replace
+peg already numeric; no replace
+ptc already numeric; no replace
+q already numeric; no replace
+rl already numeric; no replace
+rost already numeric; no replace
+ppl already numeric; no replace
+dgx already numeric; no replace
+pnc already numeric; no replace
+regn already numeric; no replace
+pnr already numeric; no replace
+rop already numeric; no replace
+pool already numeric; no replace
+pm already numeric; no replace
+pwr already numeric; no replace
+rtx already numeric; no replace
+pru already numeric; no replace
+hood already numeric; no replace
+pgr already numeric; no replace
+ppg already numeric; no replace
+pypl already numeric; no replace
+phm already numeric; no replace
+pfe already numeric; no replace
+rok already numeric; no replace
+pfg already numeric; no replace
+sre already numeric; no replace
+ste already numeric; no replace
+ttwo already numeric; no replace
+tmus already numeric; no replace
+sols already numeric; no replace
+ter already numeric; no replace
+syy already numeric; no replace
+tsla already numeric; no replace
+stld already numeric; no replace
+slb already numeric; no replace
+swks already numeric; no replace
+snps already numeric; no replace
+tdy already numeric; no replace
+now already numeric; no replace
+luv already numeric; no replace
+syf already numeric; no replace
+crm already numeric; no replace
+solv already numeric; no replace
+trgp already numeric; no replace
+txn already numeric; no replace
+spg already numeric; no replace
+sbac already numeric; no replace
+stx already numeric; no replace
+swk already numeric; no replace
+sndk already numeric; no replace
+so already numeric; no replace
+rcl already numeric; no replace
+sbux already numeric; no replace
+shw already numeric; no replace
+spgi already numeric; no replace
+syk already numeric; no replace
+trow already numeric; no replace
+tgt already numeric; no replace
+sjm already numeric; no replace
+sw already numeric; no replace
+tpr already numeric; no replace
+stt already numeric; no replace
+tel already numeric; no replace
+sna already numeric; no replace
+smci already numeric; no replace
+trmb already numeric; no replace
+v already numeric; no replace
+ulta already numeric; no replace
+uhs already numeric; no replace
+udr already numeric; no replace
+tyl already numeric; no replace
+wab already numeric; no replace
+tsco already numeric; no replace
+tt already numeric; no replace
+wmt already numeric; no replace
+tdg already numeric; no replace
+vtr already numeric; no replace
+txt already numeric; no replace
+vtrs already numeric; no replace
+vici already numeric; no replace
+vmc already numeric; no replace
+vz already numeric; no replace
+vlo already numeric; no replace
+gww already numeric; no replace
+ttd already numeric; no replace
+vst already numeric; no replace
+vlto already numeric; no replace
+tjx already numeric; no replace
+uber already numeric; no replace
+uri already numeric; no replace
+trv already numeric; no replace
+wrb already numeric; no replace
+tko already numeric; no replace
+ual already numeric; no replace
+vrtx already numeric; no replace
+tpl already numeric; no replace
+tsn already numeric; no replace
+ups already numeric; no replace
+vrsn already numeric; no replace
+vrsk already numeric; no replace
+unp already numeric; no replace
+unh already numeric; no replace
+usb already numeric; no replace
+tmo already numeric; no replace
+tfc already numeric; no replace
+wmb already numeric; no replace
+well already numeric; no replace
+wat already numeric; no replace
+wec already numeric; no replace
+wm already numeric; no replace
+wdc already numeric; no replace
+yum already numeric; no replace
+wtw already numeric; no replace
+xel already numeric; no replace
+wst already numeric; no replace
+wy already numeric; no replace
+wsm already numeric; no replace
+zbra already numeric; no replace
+xyl already numeric; no replace
+wbd already numeric; no replace
+zts already numeric; no replace
+dis already numeric; no replace
+zbh already numeric; no replace
+wfc already numeric; no replace
+wynn already numeric; no replace
+wday already numeric; no replace
+
+. 
+. drop if fecha < td(28oct2002)
+(8,289 observations deleted)
+
+. 
+. preserve
+
+.     use "${grupos}", clear
+
+.     gen ticker_v = lower(ticker)
+
+.     replace ticker_v = subinstr(ticker_v, "-", "", .)
+(0 real changes made)
+
+.     replace ticker_v = subinstr(ticker_v, ".", "", .)
+(0 real changes made)
+
+.     levelsof ticker_v, local(L_firmas) clean
+abnb adbe adi adp adsk alle amat amd amzn apd avgo axon azo ba bby bkng bldr br ccl cdns chrw cmg cprt crm crwd csx ctva dash ddog dov dpz dri ebay efx expd expe fast fcx fdx fico fslr ftv gd gen glw grmn 
+> hd hii hlt hon hubb hwm ibkr iff intc intu j jbht jci klac ldos lin low lvs lyb mar mcd mchp mgm mhk mlm mmm mpwr msft mu nem noc now nsc nue nvda odfl on orcl payc payx pcar pltr pool ptc pwr qcom rol r
+> ost rsg sbux shw sndk snps stld sw swks ter tjx tsco tt txt tyl uber ulta unp ups vlto vmc vrsk wm wsm wynn yum zbra
+
+.     keep ticker ticker_v gics_sector aiie grupo
+
+.     tempfile info_firmas
+
+.     save `info_firmas', replace
+(note: file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.000003 not found)
+file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.000003 saved
+
+. restore
+
+. 
+. local tickers_ok
+
+. foreach v of local L_firmas {
+  2.     capture confirm variable `v'
+  3.     if _rc == 0 local tickers_ok `tickers_ok' `v'
+  4.     else di as error "AVISO: `v' no encontrado en CSV - se excluye"
+  5. }
+AVISO: mhk no encontrado en CSV - se excluye
+
+. keep fecha `tickers_ok'
+
+. 
+. merge 1:1 fecha using `mercado', keep(master match) nogen
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                             0
+    matched                             5,828  
+    -----------------------------------------
+
+. 
+. di ""
+
+
+. di "=== FIRMAS DISPONIBLES PARA CALCULAR BETA: " `:word count `tickers_ok'' " ==="
+=== FIRMAS DISPONIBLES PARA CALCULAR BETA: 119 ===
+
+. 
+. 
+. di ""
+
+
+. di "CALCULANDO BETAS (regresión por firma)"
+CALCULANDO BETAS (regresión por firma)
+
+. 
+. tempfile betas_data
+
+. local n_firmas = 0
+
+. 
+. foreach v of local tickers_ok {
+  2.     quietly {
+  3.         reg `v' R_mkt if !missing(`v') & !missing(R_mkt)
+  4. 
+.         local beta_`v' = _b[R_mkt]
+  5.         local n_obs_`v' = e(N)
+  6.         local n_firmas = `n_firmas' + 1
+  7.     }
+  8.     di "  `v': beta = " %6.4f `beta_`v'' "  (N=" `n_obs_`v'' ")"
+  9. }
+  abnb: beta = 1.5321  (N=1265)
+  adbe: beta = 1.0889  (N=5828)
+  adi: beta = 1.0911  (N=5828)
+  adp: beta = 0.8051  (N=5828)
+  adsk: beta = 1.2187  (N=5828)
+  alle: beta = 1.0323  (N=3043)
+  amat: beta = 1.2591  (N=5828)
+  amd: beta = 1.4467  (N=5828)
+  amzn: beta = 1.0286  (N=5828)
+  apd: beta = 0.9441  (N=5828)
+  avgo: beta = 1.2209  (N=4122)
+  axon: beta = 1.2300  (N=5828)
+  azo: beta = 0.6515  (N=5828)
+  ba: beta = 1.1104  (N=5828)
+  bby: beta = 1.1135  (N=5828)
+  bkng: beta = 1.0953  (N=5828)
+  bldr: beta = 1.8140  (N=5156)
+  br: beta = 0.7941  (N=4721)
+  ccl: beta = 1.4296  (N=5828)
+  cdns: beta = 1.1366  (N=5828)
+  chrw: beta = 0.8168  (N=5828)
+  cmg: beta = 0.8984  (N=5010)
+  cprt: beta = 0.8233  (N=5828)
+  crm: beta = 1.1759  (N=5412)
+  crwd: beta = 1.0372  (N=1644)
+  csx: beta = 1.0789  (N=5828)
+  ctva: beta = 0.9419  (N=1656)
+  dash: beta = 1.7132  (N=1266)
+  ddog: beta = 1.1105  (N=1575)
+  dov: beta = 1.1166  (N=5828)
+  dpz: beta = 0.8353  (N=5399)
+  dri: beta = 1.0398  (N=5828)
+  ebay: beta = 0.9451  (N=5828)
+  efx: beta = 0.9318  (N=5828)
+  expd: beta = 0.9582  (N=5828)
+  expe: beta = 1.2289  (N=5140)
+  fast: beta = 1.0046  (N=5828)
+  fcx: beta = 1.5674  (N=5828)
+  fdx: beta = 1.0366  (N=5828)
+  fico: beta = 1.1470  (N=5828)
+  fslr: beta = 1.2576  (N=4804)
+  ftv: beta = 1.0662  (N=2383)
+  gd: beta = 0.7774  (N=5828)
+  gen: beta = 0.8422  (N=5828)
+  glw: beta = 1.1856  (N=5828)
+  grmn: beta = 0.9878  (N=5828)
+  hd: beta = 0.9336  (N=5828)
+  hii: beta = 0.8124  (N=3713)
+  hlt: beta = 1.0595  (N=3026)
+  hon: beta = 0.9954  (N=5828)
+  hubb: beta = 0.9872  (N=5828)
+  hwm: beta = 1.3621  (N=2299)
+  ibkr: beta = 1.0049  (N=4691)
+  iff: beta = 0.8356  (N=5828)
+  intc: beta = 1.0714  (N=5828)
+  intu: beta = 0.9542  (N=5828)
+  j: beta = 1.2396  (N=5828)
+  jbht: beta = 1.0014  (N=5828)
+  jci: beta = 0.9682  (N=5828)
+  klac: beta = 1.2402  (N=5828)
+  ldos: beta = 0.6609  (N=4827)
+  lin: beta = 0.9200  (N=5828)
+  low: beta = 1.0045  (N=5828)
+  lvs: beta = 1.4984  (N=5290)
+  lyb: beta = 1.3546  (N=3940)
+  mar: beta = 1.1919  (N=5828)
+  mcd: beta = 0.5880  (N=5828)
+  mchp: beta = 1.2076  (N=5828)
+  mgm: beta = 1.6326  (N=5828)
+  mlm: beta = 1.0922  (N=5828)
+  mmm: beta = 0.8138  (N=5828)
+  mpwr: beta = 1.3120  (N=5307)
+  msft: beta = 0.8914  (N=5828)
+  mu: beta = 1.5358  (N=5828)
+  nem: beta = 0.5035  (N=5828)
+  noc: beta = 0.6324  (N=5828)
+  now: beta = 1.2333  (N=3391)
+  nsc: beta = 1.0370  (N=5828)
+  nue: beta = 1.3097  (N=5828)
+  nvda: beta = 1.4423  (N=5828)
+  odfl: beta = 1.1261  (N=5828)
+  on: beta = 1.5419  (N=5828)
+  orcl: beta = 0.9275  (N=5828)
+  payc: beta = 1.4233  (N=2942)
+  payx: beta = 0.8683  (N=5828)
+  pcar: beta = 1.1862  (N=5828)
+  pltr: beta = 1.8095  (N=1315)
+  pool: beta = 0.9555  (N=5828)
+  ptc: beta = 1.1800  (N=5828)
+  pwr: beta = 1.3055  (N=5828)
+  qcom: beta = 1.0449  (N=5828)
+  rol: beta = 0.8282  (N=5828)
+  rost: beta = 0.9187  (N=5828)
+  rsg: beta = 0.6827  (N=5828)
+  sbux: beta = 1.0035  (N=5828)
+  shw: beta = 0.8324  (N=5828)
+  sndk: beta = 2.5247  (N=217)
+  snps: beta = 0.8814  (N=5828)
+  stld: beta = 1.5313  (N=5828)
+  sw: beta = 0.2793  (N=4409)
+  swks: beta = 1.3657  (N=5828)
+  ter: beta = 1.4459  (N=5828)
+  tjx: beta = 0.8434  (N=5828)
+  tsco: beta = 0.8531  (N=5828)
+  tt: beta = 1.1496  (N=5828)
+  txt: beta = 1.4233  (N=5828)
+  tyl: beta = 0.8398  (N=5828)
+  uber: beta = 1.2974  (N=1666)
+  ulta: beta = 1.0934  (N=4570)
+  unp: beta = 0.9540  (N=5828)
+  ups: beta = 0.7802  (N=5828)
+  vlto: beta = 0.8962  (N=558)
+  vmc: beta = 1.0985  (N=5828)
+  vrsk: beta = 0.6950  (N=4079)
+  wm: beta = 0.6508  (N=5828)
+  wsm: beta = 1.2695  (N=5828)
+  wynn: beta = 1.4601  (N=5828)
+  yum: beta = 0.8067  (N=5828)
+  zbra: beta = 1.0767  (N=5828)
+
+. 
+. di ""
+
+
+. di "BETAS CALCULADOS PARA `n_firmas' FIRMAS"
+BETAS CALCULADOS PARA 119 FIRMAS
+
+. clear
+
+. set obs `n_firmas'
+number of observations (_N) was 0, now 119
+
+. gen ticker_v = ""
+(119 missing values generated)
+
+. gen beta = .
+(119 missing values generated)
+
+. 
+. local i = 1
+
+. foreach v of local tickers_ok {
+  2.     quietly replace ticker_v = "`v'" in `i'
+  3.     quietly replace beta = `beta_`v'' in `i'
+  4.     local i = `i' + 1
+  5. }
+
+. 
+. 
+. merge 1:1 ticker_v using `info_firmas', keep(master match) nogen
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                             0
+    matched                               119  
+    -----------------------------------------
+
+. 
+. di ""
+
+
+. di "=== DISTRIBUCIÓN DE BETAS ==="
+=== DISTRIBUCIÓN DE BETAS ===
+
+. summ beta, detail
+
+                            beta
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%     .5034598       .2792881
+ 5%     .6515046       .5034598
+10%     .7940699        .587963       Obs                 119
+25%     .8962377       .6323554       Sum of Wgt.         119
+
+50%     1.059499                      Mean           1.090285
+                        Largest       Std. Dev.      .3012782
+75%     1.239591       1.713216
+90%     1.460104       1.809507       Variance       .0907685
+95%      1.56744       1.814013       Skewness       1.026876
+99%     1.814013       2.524718       Kurtosis       6.549023
+
+. 
+. di ""
+
+
+. di "=== BETA POR SECTOR ==="
+=== BETA POR SECTOR ===
+
+. tabstat beta, by(gics_sector) stats(n mean sd min max)
+
+Summary for variables: beta
+     by categories of: gics_sector 
+
+     gics_sector |         N      mean        sd       min       max
+-----------------+--------------------------------------------------
+Consumer Discret |        29  1.090045  .2821034   .587963  1.713216
+     Industrials |        42  1.004128  .2470636  .6323554  1.814013
+Information Tech |        34  1.183062  .2182339  .8397614  1.809507
+       Materials |        14  1.123935  .5397852  .2792881  2.524718
+-----------------+--------------------------------------------------
+           Total |       119  1.090285  .3012782  .2792881  2.524718
+--------------------------------------------------------------------
+
+. 
+. *CONSTRUIR GRUPOS ALTO/BAJO BETA (mismo criterio que con AIIE)
+. 
+. bysort gics_sector: egen p25_beta = pctile(beta), p(25)
+
+. bysort gics_sector: egen p75_beta = pctile(beta), p(75)
+
+. 
+. gen grupo_beta_raw = ""
+(119 missing values generated)
+
+. replace grupo_beta_raw = "alto" if beta >= p75_beta
+variable grupo_beta_raw was str1 now str4
+(32 real changes made)
+
+. replace grupo_beta_raw = "bajo" if beta <= p25_beta
+(32 real changes made)
+
+. replace grupo_beta_raw = "medio" if grupo_beta_raw == ""
+variable grupo_beta_raw was str4 now str5
+(55 real changes made)
+
+. 
+. di ""
+
+
+. di "DISTRIBUCIÓN POR SECTOR (beta, antes de balancear)"
+DISTRIBUCIÓN POR SECTOR (beta, antes de balancear)
+
+. tab gics_sector grupo_beta_raw
+
+                      |          grupo_beta_raw
+          gics_sector |      alto       bajo      medio |     Total
+----------------------+---------------------------------+----------
+Consumer Discretion.. |         8          8         13 |        29 
+          Industrials |        11         11         20 |        42 
+Information Technol.. |         9          9         16 |        34 
+            Materials |         4          4          6 |        14 
+----------------------+---------------------------------+----------
+                Total |        32         32         55 |       119 
+
+
+. 
+. 
+. count if gics_sector == "Consumer Discretionary" & grupo_beta_raw == "alto"
+  8
+
+. local n_cd_alto = r(N)
+
+. count if gics_sector == "Consumer Discretionary" & grupo_beta_raw == "bajo"
+  8
+
+. local n_cd_bajo = r(N)
+
+. local n_cd = min(`n_cd_alto', `n_cd_bajo')
+
+. 
+. count if gics_sector == "Industrials" & grupo_beta_raw == "alto"
+  11
+
+. local n_ind_alto = r(N)
+
+. count if gics_sector == "Industrials" & grupo_beta_raw == "bajo"
+  11
+
+. local n_ind_bajo = r(N)
+
+. local n_ind = min(`n_ind_alto', `n_ind_bajo')
+
+. 
+. count if gics_sector == "Information Technology" & grupo_beta_raw == "alto"
+  9
+
+. local n_it_alto = r(N)
+
+. count if gics_sector == "Information Technology" & grupo_beta_raw == "bajo"
+  9
+
+. local n_it_bajo = r(N)
+
+. local n_it = min(`n_it_alto', `n_it_bajo')
+
+. 
+. count if gics_sector == "Materials" & grupo_beta_raw == "alto"
+  4
+
+. local n_mat_alto = r(N)
+
+. count if gics_sector == "Materials" & grupo_beta_raw == "bajo"
+  4
+
+. local n_mat_bajo = r(N)
+
+. local n_mat = min(`n_mat_alto', `n_mat_bajo')
+
+. 
+. di ""
+
+
+. di "=== FIRMAS POR SECTOR (BETA, BALANCEADO) ==="
+=== FIRMAS POR SECTOR (BETA, BALANCEADO) ===
+
+. di "Consumer Discretionary: `n_cd' por lado"
+Consumer Discretionary: 8 por lado
+
+. di "Industrials:            `n_ind' por lado"
+Industrials:            11 por lado
+
+. di "Information Technology: `n_it' por lado"
+Information Technology: 9 por lado
+
+. di "Materials:              `n_mat' por lado"
+Materials:              4 por lado
+
+. local total_beta = `n_cd' + `n_ind' + `n_it' + `n_mat'
+
+. di "TOTAL:                  `total_beta' firmas por grupo"
+TOTAL:                  32 firmas por grupo
+
+. 
+. gsort gics_sector -beta
+
+. bysort gics_sector: gen rank_desc = _n if grupo_beta_raw == "alto"
+(87 missing values generated)
+
+. 
+. sort gics_sector beta
+
+. bysort gics_sector: gen rank_asc = _n if grupo_beta_raw == "bajo"
+(87 missing values generated)
+
+. 
+. gen seleccionada = 0
+
+. 
+. replace seleccionada = 1 if gics_sector == "Consumer Discretionary" ///
+>     & grupo_beta_raw == "alto" & rank_desc <= `n_cd'
+(8 real changes made)
+
+. replace seleccionada = 1 if gics_sector == "Consumer Discretionary" ///
+>     & grupo_beta_raw == "bajo" & rank_asc  <= `n_cd'
+(8 real changes made)
+
+. 
+. replace seleccionada = 1 if gics_sector == "Industrials" ///
+>     & grupo_beta_raw == "alto" & rank_desc <= `n_ind'
+(11 real changes made)
+
+. replace seleccionada = 1 if gics_sector == "Industrials" ///
+>     & grupo_beta_raw == "bajo" & rank_asc  <= `n_ind'
+(11 real changes made)
+
+. 
+. replace seleccionada = 1 if gics_sector == "Information Technology" ///
+>     & grupo_beta_raw == "alto" & rank_desc <= `n_it'
+(9 real changes made)
+
+. replace seleccionada = 1 if gics_sector == "Information Technology" ///
+>     & grupo_beta_raw == "bajo" & rank_asc  <= `n_it'
+(9 real changes made)
+
+. 
+. replace seleccionada = 1 if gics_sector == "Materials" ///
+>     & grupo_beta_raw == "alto" & rank_desc <= `n_mat'
+(4 real changes made)
+
+. replace seleccionada = 1 if gics_sector == "Materials" ///
+>     & grupo_beta_raw == "bajo" & rank_asc  <= `n_mat'
+(4 real changes made)
+
+. 
+. keep if seleccionada == 1
+(55 observations deleted)
+
+. 
+. gen grupo_beta = ""
+(64 missing values generated)
+
+. replace grupo_beta = "alto_beta" if grupo_beta_raw == "alto"
+variable grupo_beta was str1 now str9
+(32 real changes made)
+
+. replace grupo_beta = "bajo_beta" if grupo_beta_raw == "bajo"
+(32 real changes made)
+
+. 
+. di ""
+
+
+. di "GRUPOS BETA FINALES"
+GRUPOS BETA FINALES
+
+. tab gics_sector grupo_beta
+
+                      |      grupo_beta
+          gics_sector | alto_beta  bajo_beta |     Total
+----------------------+----------------------+----------
+Consumer Discretion.. |         8          8 |        16 
+          Industrials |        11         11 |        22 
+Information Technol.. |         9          9 |        18 
+            Materials |         4          4 |         8 
+----------------------+----------------------+----------
+                Total |        32         32 |        64 
+
+
+. 
+. di ""
+
+
+. di "COMPARACIÓN: AIIE vs BETA por firma"
+COMPARACIÓN: AIIE vs BETA por firma
+
+. list ticker_v gics_sector aiie beta grupo grupo_beta, sep(0) noobs
+
+  +----------------------------------------------------------------------------------+
+  | ticker_v              gics_sector        aiie       beta       grupo   grupo_b~a |
+  |----------------------------------------------------------------------------------|
+  |      mcd   Consumer Discretionary   -1.171986    .587963   bajo_aiie   bajo_beta |
+  |      azo   Consumer Discretionary     .049807   .6515046   alto_aiie   bajo_beta |
+  |      yum   Consumer Discretionary   -1.171986   .8066676   bajo_aiie   bajo_beta |
+  |      dpz   Consumer Discretionary   -1.171986   .8353424   bajo_aiie   bajo_beta |
+  |      tjx   Consumer Discretionary    .2268381   .8433609   alto_aiie   bajo_beta |
+  |     tsco   Consumer Discretionary    .1045359   .8531418   alto_aiie   bajo_beta |
+  |      cmg   Consumer Discretionary   -1.171986   .8984212   bajo_aiie   bajo_beta |
+  |     rost   Consumer Discretionary    .2268381   .9186802   alto_aiie   bajo_beta |
+  |     expe   Consumer Discretionary   -1.171986   1.228886   bajo_aiie   alto_beta |
+  |      wsm   Consumer Discretionary     .049807    1.26948   alto_aiie   alto_beta |
+  |      ccl   Consumer Discretionary   -1.171986   1.429608   bajo_aiie   alto_beta |
+  |     wynn   Consumer Discretionary   -1.022397   1.460104   bajo_aiie   alto_beta |
+  |      lvs   Consumer Discretionary   -1.022397   1.498415   bajo_aiie   alto_beta |
+  |     abnb   Consumer Discretionary   -1.171986   1.532118   bajo_aiie   alto_beta |
+  |      mgm   Consumer Discretionary   -1.022397   1.632576   bajo_aiie   alto_beta |
+  |     dash   Consumer Discretionary    .3308995   1.713216   alto_aiie   alto_beta |
+  |      noc              Industrials    .5189539   .6323554   alto_aiie   bajo_beta |
+  |       wm              Industrials   -.7835333   .6508325   bajo_aiie   bajo_beta |
+  |     ldos              Industrials    1.860226   .6608549   alto_aiie   bajo_beta |
+  |      rsg              Industrials   -1.008228   .6826586   bajo_aiie   bajo_beta |
+  |     vrsk              Industrials      1.8047   .6950032   alto_aiie   bajo_beta |
+  |       gd              Industrials   -.6675431   .7773591   bajo_aiie   bajo_beta |
+  |      ups              Industrials    1.024609   .7802326   alto_aiie   bajo_beta |
+  |       br              Industrials    1.704965   .7940699   alto_aiie   bajo_beta |
+  |      adp              Industrials    1.596084   .8050507   alto_aiie   bajo_beta |
+  |      hii              Industrials   -.6675431   .8123863   bajo_aiie   bajo_beta |
+  |      mmm              Industrials    1.113945   .8137826   alto_aiie   bajo_beta |
+  |     odfl              Industrials    .9623069   1.126103   alto_aiie   alto_beta |
+  |       tt              Industrials   -.7602519   1.149648   bajo_aiie   alto_beta |
+  |     pcar              Industrials    .9623069   1.186248   alto_aiie   alto_beta |
+  |     axon              Industrials    .5189539   1.229971   alto_aiie   alto_beta |
+  |        j              Industrials   -1.104619   1.239591   bajo_aiie   alto_beta |
+  |     uber              Industrials    .9623069   1.297352   alto_aiie   alto_beta |
+  |      pwr              Industrials   -1.104619   1.305509   bajo_aiie   alto_beta |
+  |      hwm              Industrials   -.7421725   1.362094   bajo_aiie   alto_beta |
+  |      txt              Industrials    .5189539   1.423295   alto_aiie   alto_beta |
+  |     payc              Industrials   -.7234654   1.423295   bajo_aiie   alto_beta |
+  |     bldr              Industrials   -1.602616   1.814013   bajo_aiie   alto_beta |
+  |      tyl   Information Technology    1.966309   .8397614   alto_aiie   bajo_beta |
+  |      gen   Information Technology    1.966309   .8422247   alto_aiie   bajo_beta |
+  |     snps   Information Technology    1.966309   .8813505   alto_aiie   bajo_beta |
+  |     msft   Information Technology    1.966309   .8913886   alto_aiie   bajo_beta |
+  |     orcl   Information Technology    1.966309   .9274776   alto_aiie   bajo_beta |
+  |     intu   Information Technology    1.966309   .9541808   alto_aiie   bajo_beta |
+  |     ibkr   Information Technology    1.966309   1.004911   alto_aiie   bajo_beta |
+  |     crwd   Information Technology    1.966309   1.037191   alto_aiie   bajo_beta |
+  |     qcom   Information Technology    .6828295   1.044873   bajo_aiie   bajo_beta |
+  |     amat   Information Technology    .6828295   1.259083   bajo_aiie   alto_beta |
+  |     mpwr   Information Technology    .6828295   1.311953   bajo_aiie   alto_beta |
+  |     swks   Information Technology    .6828295   1.365681   bajo_aiie   alto_beta |
+  |     nvda   Information Technology    .6828295   1.442274   bajo_aiie   alto_beta |
+  |      ter   Information Technology    .6828295   1.445889   bajo_aiie   alto_beta |
+  |      amd   Information Technology    .6828295    1.44665   bajo_aiie   alto_beta |
+  |       mu   Information Technology    .6828295    1.53582   bajo_aiie   alto_beta |
+  |       on   Information Technology    .6828295   1.541939   bajo_aiie   alto_beta |
+  |     pltr   Information Technology    1.966309   1.809507   alto_aiie   alto_beta |
+  |       sw                Materials   -.9502621   .2792881   bajo_aiie   bajo_beta |
+  |      nem                Materials   -.8924032   .5034598   bajo_aiie   bajo_beta |
+  |      shw                Materials   -.1203409   .8324138   alto_aiie   bajo_beta |
+  |      iff                Materials   -.1203409   .8356333   alto_aiie   bajo_beta |
+  |      lyb                Materials   -.1203409   1.354598   alto_aiie   alto_beta |
+  |     stld                Materials   -.9913391    1.53128   bajo_aiie   alto_beta |
+  |      fcx                Materials   -.8924032    1.56744   bajo_aiie   alto_beta |
+  |     sndk                Materials    1.596084   2.524718   alto_aiie   alto_beta |
+  +----------------------------------------------------------------------------------+
+
+. 
+. levelsof ticker_v if grupo_beta == "alto_beta", local(L_alto_beta) clean
+abnb amat amd axon bldr ccl dash expe fcx hwm j lvs lyb mgm mpwr mu nvda odfl on payc pcar pltr pwr sndk stld swks ter tt txt uber wsm wynn
+
+. levelsof ticker_v if grupo_beta == "bajo_beta", local(L_bajo_beta) clean
+adp azo br cmg crwd dpz gd gen hii ibkr iff intu ldos mcd mmm msft nem noc orcl qcom rost rsg shw snps sw tjx tsco tyl ups vrsk wm yum
+
+. 
+. 
+. *CONSTRUIR SPREAD_BETA Y MERGEAR SHOCKS
+. 
+. 
+. import delimited "${returns}", clear varnames(1)
+(502 vars, 14117 obs)
+
+. 
+. gen double fecha = date(date, "YMD")
+
+. if fecha[1] == . {
+.     replace fecha = date(date, "DMY")
+. }
+
+. format fecha %td
+
+. drop date
+
+. order fecha
+
+. sort fecha
+
+. 
+. ds fecha, not
+amat   alle   awk    bsx    br     carr   cmg    fang   dlr    fe     fisv   eme    doc    gddy   jpm    ivz    l      maa    noc    nflx   o      q      phm    luv    tgt    tdg    ual    yum
+aig    amcr   amt    adm    bkr    ctsh   chtr   dash   stz    el     f      fast   hca    gnrc   key    keys   mas    mchp   nclh   payc   pg     rl     pfe    syf    sjm    vtr    vrtx   wtw
+apo    aph    akam   anet   bac    cfg    cdns   d      dow    ftnt   ew     gild   hst    gen    irm    jbl    lulu   mtd    pkg    nee    rjf    rost   rok    crm    sw     txt    tpl    xel
+abnb   abbv   goog   bldr   bro    c      clx    cpay   dva    fslr   ess    ben    holx   hsy    iex    kkr    len    meta   odfl   nvr    rf     ppl    pfg    solv   tpr    vtrs   tsn    wst
+alb    afl    bxp    avgo   avb    coin   cbre   cprt   dell   eog    fitb   ftv    foxa   fox    itw    hii    mtb    mtch   nxpi   pcar   pnw    dgx    sre    trgp   stt    vici   ups    wy
+ame    acn    app    ares   bx     chrw   cof    cmi    dpz    fico   exe    hwm    hal    gd     kvue   ibkr   met    lii    ndsn   nrg    rvty   pnc    ste    txn    tel    vmc    vrsn   wsm
+amgn   aapl   adp    azo    avy    cms    cvx    coo    dte    emr    es     gpc    hig    ice    idxx   podd   mmc    lw     psky   mos    pld    regn   ttwo   spg    sna    vz     vrsk   zbra
+axp    aep    aiz    bby    ato    cnc    cop    csx    etn    eqt    ea     gehc   it     ibm    intu   kmb    lvs    lmt    ndaq   nwsa   rmd    pnr    tmus   sbac   smci   vlo    unp    xyl
+a      amp    adsk   bfb    crl    schw   chd    duk    day    fis    fds    gs     hpq    jbht   iff    lrcx   ma     mkc    msci   nsc    psx    rop    sols   stx    trmb   gww    unh    wbd
+lnt    mmm    tech   bkng   ci     ccl    ctas   ctva   csgp   xom    ecl    hpe    hlt    kmi    jci    ip     tap    mck    omc    otis   psa    pool   ter    swk    v      ttd    usb    zts
+aos    algn   bmy    xyz    cmcsa  cinf   cl     cost   dal    eqr    eix    hsic   hum    incy   invh   mpc    mnst   mdlz   pltr   ms     pcg    pm     syy    sndk   ulta   vst    tmo    dis
+all    aon    blk    ball   csco   cnp    cor    dvn    ctra   eqix   expd   ge     hon    ir     klac   mdt    lin    ldos   nke    nue    rol    pwr    tsla   so     uhs    vlto   tfc    zbh
+adi    aes    acgl   t      cme    ko     dg     dri    de     eg     erie   has    gpn    jkhy   j      mlm    lyb    msft   nem    oxy    qcom   rtx    stld   rcl    udr    tjx    wmb    wfc
+amd    adbe   axon   bdx    ed     cat    dd     cvs    ceg    evrg   frt    hrl    hban   kim    intc   mrk    lyv    mcd    msi    panw   reg    pru    slb    sbux   tyl    uber   well   wynn
+amzn   apd    bk     bax    cpb    cah    glw    dxcm   crwd   exr    expe   hubb   fcx    kdp    lh     lly    mgm    nvda   nws    mco    rsg    hood   swks   shw    wab    uri    wat    wday
+apa    googl  ba     biib   cboe   cdw    dltr   dhr    ddog   ffiv   efx    hd     grmn   iqv    khc    mpwr   mrna   ni     orcl   orly   pep    pgr    snps   spgi   tsco   trv    wec
+abt    mo     aptv   bg     cb     cpt    dov    cci    epam   exc    elv    gl     gis    isrg   lhx    moh    mar    ntap   oke    ph     peg    ppg    tdy    syk    tt     wrb    wm
+are    aee    brkb   ajg    cag    cf     dhi    deck   fdx    etr    ebay   gm     gev    kr     jnj    low    mu     on     ntrs   payx   ptc    pypl   now    trow   wmt    tko    wdc
+
+. destring `r(varlist)', replace force
+amat already numeric; no replace
+aig already numeric; no replace
+apo already numeric; no replace
+abnb already numeric; no replace
+alb already numeric; no replace
+ame already numeric; no replace
+amgn already numeric; no replace
+axp already numeric; no replace
+a already numeric; no replace
+lnt already numeric; no replace
+aos already numeric; no replace
+all already numeric; no replace
+adi already numeric; no replace
+amd already numeric; no replace
+amzn already numeric; no replace
+apa already numeric; no replace
+abt already numeric; no replace
+are already numeric; no replace
+alle already numeric; no replace
+amcr already numeric; no replace
+aph already numeric; no replace
+abbv already numeric; no replace
+afl already numeric; no replace
+acn already numeric; no replace
+aapl already numeric; no replace
+aep already numeric; no replace
+amp already numeric; no replace
+mmm already numeric; no replace
+algn already numeric; no replace
+aon already numeric; no replace
+aes already numeric; no replace
+adbe already numeric; no replace
+apd already numeric; no replace
+googl already numeric; no replace
+mo already numeric; no replace
+aee already numeric; no replace
+awk already numeric; no replace
+amt already numeric; no replace
+akam already numeric; no replace
+goog already numeric; no replace
+bxp already numeric; no replace
+app already numeric; no replace
+adp already numeric; no replace
+aiz already numeric; no replace
+adsk already numeric; no replace
+tech already numeric; no replace
+bmy already numeric; no replace
+blk already numeric; no replace
+acgl already numeric; no replace
+axon already numeric; no replace
+bk already numeric; no replace
+ba already numeric; no replace
+aptv already numeric; no replace
+brkb already numeric; no replace
+bsx already numeric; no replace
+adm already numeric; no replace
+anet already numeric; no replace
+bldr already numeric; no replace
+avgo already numeric; no replace
+ares already numeric; no replace
+azo already numeric; no replace
+bby already numeric; no replace
+bfb already numeric; no replace
+bkng already numeric; no replace
+xyz already numeric; no replace
+ball already numeric; no replace
+t already numeric; no replace
+bdx already numeric; no replace
+bax already numeric; no replace
+biib already numeric; no replace
+bg already numeric; no replace
+ajg already numeric; no replace
+br already numeric; no replace
+bkr already numeric; no replace
+bac already numeric; no replace
+bro already numeric; no replace
+avb already numeric; no replace
+bx already numeric; no replace
+avy already numeric; no replace
+ato already numeric; no replace
+crl already numeric; no replace
+ci already numeric; no replace
+cmcsa already numeric; no replace
+csco already numeric; no replace
+cme already numeric; no replace
+ed already numeric; no replace
+cpb already numeric; no replace
+cboe already numeric; no replace
+cb already numeric; no replace
+cag already numeric; no replace
+carr already numeric; no replace
+ctsh already numeric; no replace
+cfg already numeric; no replace
+c already numeric; no replace
+coin already numeric; no replace
+chrw already numeric; no replace
+cms already numeric; no replace
+cnc already numeric; no replace
+schw already numeric; no replace
+ccl already numeric; no replace
+cinf already numeric; no replace
+cnp already numeric; no replace
+ko already numeric; no replace
+cat already numeric; no replace
+cah already numeric; no replace
+cdw already numeric; no replace
+cpt already numeric; no replace
+cf already numeric; no replace
+cmg already numeric; no replace
+chtr already numeric; no replace
+cdns already numeric; no replace
+clx already numeric; no replace
+cbre already numeric; no replace
+cof already numeric; no replace
+cvx already numeric; no replace
+cop already numeric; no replace
+chd already numeric; no replace
+ctas already numeric; no replace
+cl already numeric; no replace
+cor already numeric; no replace
+dg already numeric; no replace
+dd already numeric; no replace
+glw already numeric; no replace
+dltr already numeric; no replace
+dov already numeric; no replace
+dhi already numeric; no replace
+fang already numeric; no replace
+dash already numeric; no replace
+d already numeric; no replace
+cpay already numeric; no replace
+cprt already numeric; no replace
+cmi already numeric; no replace
+coo already numeric; no replace
+csx already numeric; no replace
+duk already numeric; no replace
+ctva already numeric; no replace
+cost already numeric; no replace
+dvn already numeric; no replace
+dri already numeric; no replace
+cvs already numeric; no replace
+dxcm already numeric; no replace
+dhr already numeric; no replace
+cci already numeric; no replace
+deck already numeric; no replace
+dlr already numeric; no replace
+stz already numeric; no replace
+dow already numeric; no replace
+dva already numeric; no replace
+dell already numeric; no replace
+dpz already numeric; no replace
+dte already numeric; no replace
+etn already numeric; no replace
+day already numeric; no replace
+csgp already numeric; no replace
+dal already numeric; no replace
+ctra already numeric; no replace
+de already numeric; no replace
+ceg already numeric; no replace
+crwd already numeric; no replace
+ddog already numeric; no replace
+epam already numeric; no replace
+fdx already numeric; no replace
+fe already numeric; no replace
+el already numeric; no replace
+ftnt already numeric; no replace
+fslr already numeric; no replace
+eog already numeric; no replace
+fico already numeric; no replace
+emr already numeric; no replace
+eqt already numeric; no replace
+fis already numeric; no replace
+xom already numeric; no replace
+eqr already numeric; no replace
+eqix already numeric; no replace
+eg already numeric; no replace
+evrg already numeric; no replace
+exr already numeric; no replace
+ffiv already numeric; no replace
+exc already numeric; no replace
+etr already numeric; no replace
+fisv already numeric; no replace
+f already numeric; no replace
+ew already numeric; no replace
+ess already numeric; no replace
+fitb already numeric; no replace
+exe already numeric; no replace
+es already numeric; no replace
+ea already numeric; no replace
+fds already numeric; no replace
+ecl already numeric; no replace
+eix already numeric; no replace
+expd already numeric; no replace
+erie already numeric; no replace
+frt already numeric; no replace
+expe already numeric; no replace
+efx already numeric; no replace
+elv already numeric; no replace
+ebay already numeric; no replace
+eme already numeric; no replace
+fast already numeric; no replace
+gild already numeric; no replace
+ben already numeric; no replace
+ftv already numeric; no replace
+hwm already numeric; no replace
+gpc already numeric; no replace
+gehc already numeric; no replace
+gs already numeric; no replace
+hpe already numeric; no replace
+hsic already numeric; no replace
+ge already numeric; no replace
+has already numeric; no replace
+hrl already numeric; no replace
+hubb already numeric; no replace
+hd already numeric; no replace
+gl already numeric; no replace
+gm already numeric; no replace
+doc already numeric; no replace
+hca already numeric; no replace
+hst already numeric; no replace
+holx already numeric; no replace
+foxa already numeric; no replace
+hal already numeric; no replace
+hig already numeric; no replace
+it already numeric; no replace
+hpq already numeric; no replace
+hlt already numeric; no replace
+hum already numeric; no replace
+hon already numeric; no replace
+gpn already numeric; no replace
+hban already numeric; no replace
+fcx already numeric; no replace
+grmn already numeric; no replace
+gis already numeric; no replace
+gev already numeric; no replace
+gddy already numeric; no replace
+gnrc already numeric; no replace
+gen already numeric; no replace
+hsy already numeric; no replace
+fox already numeric; no replace
+gd already numeric; no replace
+ice already numeric; no replace
+ibm already numeric; no replace
+jbht already numeric; no replace
+kmi already numeric; no replace
+incy already numeric; no replace
+ir already numeric; no replace
+jkhy already numeric; no replace
+kim already numeric; no replace
+kdp already numeric; no replace
+iqv already numeric; no replace
+isrg already numeric; no replace
+kr already numeric; no replace
+jpm already numeric; no replace
+key already numeric; no replace
+irm already numeric; no replace
+iex already numeric; no replace
+itw already numeric; no replace
+kvue already numeric; no replace
+idxx already numeric; no replace
+intu already numeric; no replace
+iff already numeric; no replace
+jci already numeric; no replace
+invh already numeric; no replace
+klac already numeric; no replace
+j already numeric; no replace
+intc already numeric; no replace
+lh already numeric; no replace
+khc already numeric; no replace
+lhx already numeric; no replace
+jnj already numeric; no replace
+ivz already numeric; no replace
+keys already numeric; no replace
+jbl already numeric; no replace
+kkr already numeric; no replace
+hii already numeric; no replace
+ibkr already numeric; no replace
+podd already numeric; no replace
+kmb already numeric; no replace
+lrcx already numeric; no replace
+ip already numeric; no replace
+mpc already numeric; no replace
+mdt already numeric; no replace
+mlm already numeric; no replace
+mrk already numeric; no replace
+lly already numeric; no replace
+mpwr already numeric; no replace
+moh already numeric; no replace
+low already numeric; no replace
+l already numeric; no replace
+mas already numeric; no replace
+lulu already numeric; no replace
+len already numeric; no replace
+mtb already numeric; no replace
+met already numeric; no replace
+mmc already numeric; no replace
+lvs already numeric; no replace
+ma already numeric; no replace
+tap already numeric; no replace
+mnst already numeric; no replace
+lin already numeric; no replace
+lyb already numeric; no replace
+lyv already numeric; no replace
+mgm already numeric; no replace
+mrna already numeric; no replace
+mar already numeric; no replace
+mu already numeric; no replace
+maa already numeric; no replace
+mchp already numeric; no replace
+mtd already numeric; no replace
+meta already numeric; no replace
+mtch already numeric; no replace
+lii already numeric; no replace
+lw already numeric; no replace
+lmt already numeric; no replace
+mkc already numeric; no replace
+mck already numeric; no replace
+mdlz already numeric; no replace
+ldos already numeric; no replace
+msft already numeric; no replace
+mcd already numeric; no replace
+nvda already numeric; no replace
+ni already numeric; no replace
+ntap already numeric; no replace
+on already numeric; no replace
+noc already numeric; no replace
+nclh already numeric; no replace
+pkg already numeric; no replace
+odfl already numeric; no replace
+nxpi already numeric; no replace
+ndsn already numeric; no replace
+psky already numeric; no replace
+ndaq already numeric; no replace
+msci already numeric; no replace
+omc already numeric; no replace
+pltr already numeric; no replace
+nke already numeric; no replace
+nem already numeric; no replace
+msi already numeric; no replace
+nws already numeric; no replace
+orcl already numeric; no replace
+oke already numeric; no replace
+ntrs already numeric; no replace
+nflx already numeric; no replace
+payc already numeric; no replace
+nee already numeric; no replace
+nvr already numeric; no replace
+pcar already numeric; no replace
+nrg already numeric; no replace
+mos already numeric; no replace
+nwsa already numeric; no replace
+nsc already numeric; no replace
+otis already numeric; no replace
+ms already numeric; no replace
+nue already numeric; no replace
+oxy already numeric; no replace
+panw already numeric; no replace
+mco already numeric; no replace
+orly already numeric; no replace
+ph already numeric; no replace
+payx already numeric; no replace
+o already numeric; no replace
+pg already numeric; no replace
+rjf already numeric; no replace
+rf already numeric; no replace
+pnw already numeric; no replace
+rvty already numeric; no replace
+pld already numeric; no replace
+rmd already numeric; no replace
+psx already numeric; no replace
+psa already numeric; no replace
+pcg already numeric; no replace
+rol already numeric; no replace
+qcom already numeric; no replace
+reg already numeric; no replace
+rsg already numeric; no replace
+pep already numeric; no replace
+peg already numeric; no replace
+ptc already numeric; no replace
+q already numeric; no replace
+rl already numeric; no replace
+rost already numeric; no replace
+ppl already numeric; no replace
+dgx already numeric; no replace
+pnc already numeric; no replace
+regn already numeric; no replace
+pnr already numeric; no replace
+rop already numeric; no replace
+pool already numeric; no replace
+pm already numeric; no replace
+pwr already numeric; no replace
+rtx already numeric; no replace
+pru already numeric; no replace
+hood already numeric; no replace
+pgr already numeric; no replace
+ppg already numeric; no replace
+pypl already numeric; no replace
+phm already numeric; no replace
+pfe already numeric; no replace
+rok already numeric; no replace
+pfg already numeric; no replace
+sre already numeric; no replace
+ste already numeric; no replace
+ttwo already numeric; no replace
+tmus already numeric; no replace
+sols already numeric; no replace
+ter already numeric; no replace
+syy already numeric; no replace
+tsla already numeric; no replace
+stld already numeric; no replace
+slb already numeric; no replace
+swks already numeric; no replace
+snps already numeric; no replace
+tdy already numeric; no replace
+now already numeric; no replace
+luv already numeric; no replace
+syf already numeric; no replace
+crm already numeric; no replace
+solv already numeric; no replace
+trgp already numeric; no replace
+txn already numeric; no replace
+spg already numeric; no replace
+sbac already numeric; no replace
+stx already numeric; no replace
+swk already numeric; no replace
+sndk already numeric; no replace
+so already numeric; no replace
+rcl already numeric; no replace
+sbux already numeric; no replace
+shw already numeric; no replace
+spgi already numeric; no replace
+syk already numeric; no replace
+trow already numeric; no replace
+tgt already numeric; no replace
+sjm already numeric; no replace
+sw already numeric; no replace
+tpr already numeric; no replace
+stt already numeric; no replace
+tel already numeric; no replace
+sna already numeric; no replace
+smci already numeric; no replace
+trmb already numeric; no replace
+v already numeric; no replace
+ulta already numeric; no replace
+uhs already numeric; no replace
+udr already numeric; no replace
+tyl already numeric; no replace
+wab already numeric; no replace
+tsco already numeric; no replace
+tt already numeric; no replace
+wmt already numeric; no replace
+tdg already numeric; no replace
+vtr already numeric; no replace
+txt already numeric; no replace
+vtrs already numeric; no replace
+vici already numeric; no replace
+vmc already numeric; no replace
+vz already numeric; no replace
+vlo already numeric; no replace
+gww already numeric; no replace
+ttd already numeric; no replace
+vst already numeric; no replace
+vlto already numeric; no replace
+tjx already numeric; no replace
+uber already numeric; no replace
+uri already numeric; no replace
+trv already numeric; no replace
+wrb already numeric; no replace
+tko already numeric; no replace
+ual already numeric; no replace
+vrtx already numeric; no replace
+tpl already numeric; no replace
+tsn already numeric; no replace
+ups already numeric; no replace
+vrsn already numeric; no replace
+vrsk already numeric; no replace
+unp already numeric; no replace
+unh already numeric; no replace
+usb already numeric; no replace
+tmo already numeric; no replace
+tfc already numeric; no replace
+wmb already numeric; no replace
+well already numeric; no replace
+wat already numeric; no replace
+wec already numeric; no replace
+wm already numeric; no replace
+wdc already numeric; no replace
+yum already numeric; no replace
+wtw already numeric; no replace
+xel already numeric; no replace
+wst already numeric; no replace
+wy already numeric; no replace
+wsm already numeric; no replace
+zbra already numeric; no replace
+xyl already numeric; no replace
+wbd already numeric; no replace
+zts already numeric; no replace
+dis already numeric; no replace
+zbh already numeric; no replace
+wfc already numeric; no replace
+wynn already numeric; no replace
+wday already numeric; no replace
+
+. 
+. drop if fecha < td(28oct2002)
+(8,289 observations deleted)
+
+. 
+. local L_alto_ok
+
+. foreach v of local L_alto_beta {
+  2.     capture confirm variable `v'
+  3.     if _rc == 0 local L_alto_ok `L_alto_ok' `v'
+  4. }
+
+. 
+. local L_bajo_ok
+
+. foreach v of local L_bajo_beta {
+  2.     capture confirm variable `v'
+  3.     if _rc == 0 local L_bajo_ok `L_bajo_ok' `v'
+  4. }
+
+. 
+. 
+. tempfile retornos_wide
+
+. save `retornos_wide', replace
+(note: file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.000005 not found)
+file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.000005 saved
+
+. 
+. preserve
+
+.     import delimited "${mcaps}", clear varnames(1) stringcols(_all)
+(4 vars, 680489 obs)
+
+.     gen double fecha_d = date(fecha, "YMD")
+
+.     format fecha_d %td
+
+.     drop fecha ticker
+
+.     rename fecha_d fecha
+
+.     destring mcap_lag, replace force
+mcap_lag contains nonnumeric characters; mcap_lag replaced as double
+
+.     keep fecha ticker_v mcap_lag
+
+.     tempfile mcaps_tmp
+
+.     save `mcaps_tmp', replace
+(note: file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.000007 not found)
+file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.000007 saved
+
+. restore
+
+. 
+. use `retornos_wide', clear
+
+. 
+. local tickers_para_reshape `L_alto_ok' `L_bajo_ok'
+
+. rename (`tickers_para_reshape') retorno_=
+
+. reshape long retorno_, i(fecha) j(ticker_v) string
+(note: j = abnb adp amat amd axon azo bldr br ccl cmg crwd dash dpz expe fcx gd gen hii hwm ibkr iff intu j ldos lvs lyb mcd mgm mmm mpwr msft mu nem noc nvda odfl on orcl payc pcar pltr pwr qcom rost rsg 
+> shw sndk snps stld sw swks ter tjx tsco tt txt tyl uber ups vrsk wm wsm wynn yum)
+
+Data                               wide   ->   long
+-----------------------------------------------------------------------------
+Number of obs.                     5828   ->  372992
+Number of variables                 502   ->     440
+j variable (64 values)                    ->   ticker_v
+xij variables:
+retorno_abnb retorno_adp ... retorno_yum  ->   retorno_
+-----------------------------------------------------------------------------
+
+. rename retorno_ retorno
+
+. drop if missing(retorno)
+(48,092 observations deleted)
+
+. 
+. gen grupo = ""
+(324,900 missing values generated)
+
+. foreach v of local L_alto_ok {
+  2.     replace grupo = "alto_beta" if ticker_v == "`v'"
+  3. }
+variable grupo was str1 now str9
+(1,265 real changes made)
+(5,828 real changes made)
+(5,828 real changes made)
+(5,828 real changes made)
+(5,156 real changes made)
+(5,828 real changes made)
+(1,266 real changes made)
+(5,140 real changes made)
+(5,828 real changes made)
+(2,299 real changes made)
+(5,828 real changes made)
+(5,290 real changes made)
+(3,940 real changes made)
+(5,828 real changes made)
+(5,307 real changes made)
+(5,828 real changes made)
+(5,828 real changes made)
+(5,828 real changes made)
+(5,828 real changes made)
+(2,942 real changes made)
+(5,828 real changes made)
+(1,315 real changes made)
+(5,828 real changes made)
+(217 real changes made)
+(5,828 real changes made)
+(5,828 real changes made)
+(5,828 real changes made)
+(5,828 real changes made)
+(5,828 real changes made)
+(1,666 real changes made)
+(5,828 real changes made)
+(5,828 real changes made)
+
+. foreach v of local L_bajo_ok {
+  2.     replace grupo = "bajo_beta" if ticker_v == "`v'"
+  3. }
+(5,828 real changes made)
+(5,828 real changes made)
+(4,721 real changes made)
+(5,010 real changes made)
+(1,644 real changes made)
+(5,399 real changes made)
+(5,828 real changes made)
+(5,828 real changes made)
+(3,713 real changes made)
+(4,691 real changes made)
+(5,828 real changes made)
+(5,828 real changes made)
+(4,827 real changes made)
+(5,828 real changes made)
+(5,828 real changes made)
+(5,828 real changes made)
+(5,828 real changes made)
+(5,828 real changes made)
+(5,828 real changes made)
+(5,828 real changes made)
+(5,828 real changes made)
+(5,828 real changes made)
+(5,828 real changes made)
+(5,828 real changes made)
+(4,409 real changes made)
+(5,828 real changes made)
+(5,828 real changes made)
+(5,828 real changes made)
+(5,828 real changes made)
+(4,079 real changes made)
+(5,828 real changes made)
+(5,828 real changes made)
+
+. drop if grupo == ""
+(0 observations deleted)
+
+. 
+. merge m:1 fecha ticker_v using `mcaps_tmp', keep(master match)
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                        34,447
+        from master                    34,447  (_merge==1)
+        from using                          0  (_merge==2)
+
+    matched                           290,453  (_merge==3)
+    -----------------------------------------
+
+. 
+. di ""
+
+
+. di "MERGE RETORNOS x MCAP_LAG"
+MERGE RETORNOS x MCAP_LAG
+
+. tab _merge
+
+                 _merge |      Freq.     Percent        Cum.
+------------------------+-----------------------------------
+        master only (1) |     34,447       10.60       10.60
+            matched (3) |    290,453       89.40      100.00
+------------------------+-----------------------------------
+                  Total |    324,900      100.00
+
+. 
+. keep if _merge == 3
+(34,447 observations deleted)
+
+. drop _merge
+
+. 
+. bys fecha grupo: egen suma_mcap = sum(mcap_lag)
+
+. gen double peso_vw = mcap_lag / suma_mcap
+
+. drop suma_mcap
+
+. 
+. gen double ret_pond = retorno * peso_vw
+
+. 
+. collapse (sum) R_grupo=ret_pond (count) n_firmas=retorno, by(fecha grupo)
+
+. reshape wide R_grupo n_firmas, i(fecha) j(grupo) string
+(note: j = alto_beta bajo_beta)
+
+Data                               long   ->   wide
+-----------------------------------------------------------------------------
+Number of obs.                    11656   ->    5828
+Number of variables                   4   ->       5
+j variable (2 values)             grupo   ->   (dropped)
+xij variables:
+                                R_grupo   ->   R_grupoalto_beta R_grupobajo_beta
+                               n_firmas   ->   n_firmasalto_beta n_firmasbajo_beta
+-----------------------------------------------------------------------------
+
+. 
+. rename R_grupoalto_beta R_alto_beta
+
+. rename R_grupobajo_beta R_bajo_beta
+
+. 
+. gen S_beta = R_alto_beta - R_bajo_beta
+
+. 
+. keep fecha S_beta R_alto_beta R_bajo_beta
+
+. sort fecha
+
+. 
+. di ""
+
+
+. di "SPREAD BETA VW CONSTRUIDO"
+SPREAD BETA VW CONSTRUIDO
+
+. summ S_beta, detail
+
+                           S_beta
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%    -.0370779      -.1116255
+ 5%    -.0205334      -.0805134
+10%    -.0142114      -.0746344       Obs               5,828
+25%    -.0066627      -.0723956       Sum of Wgt.       5,828
+
+50%     -.000013                      Mean           .0001004
+                        Largest       Std. Dev.      .0133827
+75%     .0068951       .0806356
+90%     .0149409       .0820349       Variance       .0001791
+95%     .0209554       .0842386       Skewness      -.0207877
+99%      .037349       .0969464       Kurtosis       7.940687
+
+. 
+. 
+. merge 1:1 fecha using "${shocks}", keep(master match) nogen
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                             4
+        from master                         4  
+        from using                          0  
+
+    matched                             5,824  
+    -----------------------------------------
+
+. 
+. di ""
+
+
+. di "DATASET FINAL: " _N " observaciones"
+DATASET FINAL: 5828 observaciones
+
+. 
+. sort fecha
+
+. gen long t = _n
+
+. tsset t
+        time variable:  t, 1 to 5828
+                delta:  1 unit
+
+. 
+. *PARTE 5: REGRESIONES — SPREAD_BETA --> FOMC
+. 
+. capture program drop construir_fwd
+
+. program define construir_fwd
+  1.     args varname spread_var k
+  2.     quietly {
+  3.         capture drop `varname'
+  4.         gen double `varname' = 0
+  5.         forvalues j = 1/`k' {
+  6.             replace `varname' = `varname' + `spread_var'[_n+`j']
+  7.         }
+  8.         replace `varname' = `varname' / `k'
+  9.         replace `varname' = . if _n > _N - `k'
+ 10.     }
+ 11. end
+
+. 
+. di ""
+
+
+. di "REGRESIONES: SPREAD_BETA --> FOMC MPS_ORTH"
+REGRESIONES: SPREAD_BETA --> FOMC MPS_ORTH
+
+. di ""
+
+
+. 
+. foreach k in 1 2 5 10 20 {
+  2.     construir_fwd y_fwd_`k' S_beta `k'
+  3.     
+.     di "Ventana forward: `k' días"
+  4.     reg y_fwd_`k' Shock_FOMC_orth if es_fomc_scheduled == 1, robust
+  5.     di ""
+  6. }
+Ventana forward: 1 días
+
+Linear regression                               Number of obs     =        163
+                                                F(1, 161)         =       3.57
+                                                Prob > F          =     0.0608
+                                                R-squared         =     0.0340
+                                                Root MSE          =     .01485
+
+---------------------------------------------------------------------------------
+                |               Robust
+        y_fwd_1 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |  -.0582434   .0308441    -1.89   0.061    -.1191546    .0026678
+          _cons |  -.0005037   .0011952    -0.42   0.674     -.002864    .0018565
+---------------------------------------------------------------------------------
+
+Ventana forward: 2 días
+
+Linear regression                               Number of obs     =        163
+                                                F(1, 161)         =       0.74
+                                                Prob > F          =     0.3925
+                                                R-squared         =     0.0067
+                                                Root MSE          =      .0093
+
+---------------------------------------------------------------------------------
+                |               Robust
+        y_fwd_2 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |  -.0160177   .0186821    -0.86   0.393    -.0529113    .0208759
+          _cons |   .0006354   .0007318     0.87   0.387    -.0008097    .0020805
+---------------------------------------------------------------------------------
+
+Ventana forward: 5 días
+
+Linear regression                               Number of obs     =        163
+                                                F(1, 161)         =       0.00
+                                                Prob > F          =     0.9804
+                                                R-squared         =     0.0000
+                                                Root MSE          =     .00575
+
+---------------------------------------------------------------------------------
+                |               Robust
+        y_fwd_5 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |  -.0002372   .0096231    -0.02   0.980     -.019241    .0187666
+          _cons |  -.0002151   .0004501    -0.48   0.633    -.0011039    .0006737
+---------------------------------------------------------------------------------
+
+Ventana forward: 10 días
+
+Linear regression                               Number of obs     =        163
+                                                F(1, 161)         =       1.48
+                                                Prob > F          =     0.2258
+                                                R-squared         =     0.0115
+                                                Root MSE          =     .00368
+
+---------------------------------------------------------------------------------
+                |               Robust
+       y_fwd_10 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |  -.0083097   .0068348    -1.22   0.226    -.0218071    .0051878
+          _cons |  -.0003574   .0002869    -1.25   0.215    -.0009239    .0002092
+---------------------------------------------------------------------------------
+
+Ventana forward: 20 días
+
+Linear regression                               Number of obs     =        163
+                                                F(1, 161)         =       0.93
+                                                Prob > F          =     0.3351
+                                                R-squared         =     0.0151
+                                                Root MSE          =     .00261
+
+---------------------------------------------------------------------------------
+                |               Robust
+       y_fwd_20 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |   -.006762   .0069949    -0.97   0.335    -.0205756    .0070515
+          _cons |  -.0000499   .0001928    -0.26   0.796    -.0004307    .0003309
+---------------------------------------------------------------------------------
+
+
+. 
+. log close
+      name:  <unnamed>
+       log:  /Users/benjaminaunins/Desktop/FINAL TESIS/Tesis FINAL M2 MCW/Resultados_Placebo_Beta_VW.log
+  log type:  text
+ closed on:  15 Jun 2026, 13:49:15
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

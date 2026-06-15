@@ -1,0 +1,2161 @@
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  /Users/benjaminaunins/Desktop/FINAL TESIS/Tesis FINAL M2/Resultados_Regresiones.log
+  log type:  text
+ opened on:  15 Jun 2026, 12:31:37
+
+. 
+. *CONSTRUIR CARTERAS Y SPREAD
+. 
+. use "${grupos}", clear
+
+. 
+. gen ticker_v = lower(ticker)
+
+. replace ticker_v = subinstr(ticker_v, "-", "", .)
+(0 real changes made)
+
+. replace ticker_v = subinstr(ticker_v, ".", "", .)
+(0 real changes made)
+
+. 
+. levelsof ticker_v if grupo == "alto_aiie", local(L_alto) clean
+adbe adp adsk amzn apd axon azo ba bby br cdns cf chrw crm crwd dash ddog ebay efx expd fdx fico ftv gen grmn hd hubb ibkr intu jbht ldos lin lmt low lyb mhk mmm mos msft noc now odfl orcl pcar pltr pool p
+> tc rost shw sndk snps tdg tjx tsco tyl uber ulta ups vrsk wsm
+
+. levelsof ticker_v if grupo == "bajo_aiie", local(L_bajo) clean
+abnb adi alle amd aph avgo bkng bldr ccl cmg cprt csx dov dpz dri expe fast fcx fslr gd glw hii hlt hwm intc j jci klac lrcx lvs mar mcd mgm mlm mpwr mu nem nsc nue nvda on payc payx pwr qcom rol rsg sbux 
+> stld sw swks tt txn unp vlto vmc wm wynn yum zbra
+
+. levelsof ticker_v, local(L_todos) clean
+abnb adbe adi adp adsk alle amd amzn apd aph avgo axon azo ba bby bkng bldr br ccl cdns cf chrw cmg cprt crm crwd csx dash ddog dov dpz dri ebay efx expd expe fast fcx fdx fico fslr ftv gd gen glw grmn hd 
+> hii hlt hubb hwm ibkr intc intu j jbht jci klac ldos lin lmt low lrcx lvs lyb mar mcd mgm mhk mlm mmm mos mpwr msft mu nem noc now nsc nue nvda odfl on orcl payc payx pcar pltr pool ptc pwr qcom rol rost
+>  rsg sbux shw sndk snps stld sw swks tdg tjx tsco tt txn tyl uber ulta unp ups vlto vmc vrsk wm wsm wynn yum zbra
+
+. 
+. di "Tickers grupo alto: `L_alto'"
+Tickers grupo alto: adbe adp adsk amzn apd axon azo ba bby br cdns cf chrw crm crwd dash ddog ebay efx expd fdx fico ftv gen grmn hd hubb ibkr intu jbht ldos lin lmt low lyb mhk mmm mos msft noc now odfl o
+> rcl pcar pltr pool ptc rost shw sndk snps tdg tjx tsco tyl uber ulta ups vrsk wsm
+
+. di "Tickers grupo bajo: `L_bajo'"
+Tickers grupo bajo: abnb adi alle amd aph avgo bkng bldr ccl cmg cprt csx dov dpz dri expe fast fcx fslr gd glw hii hlt hwm intc j jci klac lrcx lvs mar mcd mgm mlm mpwr mu nem nsc nue nvda on payc payx pw
+> r qcom rol rsg sbux stld sw swks tt txn unp vlto vmc wm wynn yum zbra
+
+. 
+. import delimited "${returns}", clear varnames(1)
+(502 vars, 14117 obs)
+
+. 
+. gen double fecha = date(date, "YMD")
+
+. if fecha[1] == . {
+.     replace fecha = date(date, "DMY")
+. }
+
+. format fecha %td
+
+. drop date
+
+. order fecha
+
+. 
+. ds fecha, not
+amat   alle   awk    bsx    br     carr   cmg    fang   dlr    fe     fisv   eme    doc    gddy   jpm    ivz    l      maa    noc    nflx   o      q      phm    luv    tgt    tdg    ual    yum
+aig    amcr   amt    adm    bkr    ctsh   chtr   dash   stz    el     f      fast   hca    gnrc   key    keys   mas    mchp   nclh   payc   pg     rl     pfe    syf    sjm    vtr    vrtx   wtw
+apo    aph    akam   anet   bac    cfg    cdns   d      dow    ftnt   ew     gild   hst    gen    irm    jbl    lulu   mtd    pkg    nee    rjf    rost   rok    crm    sw     txt    tpl    xel
+abnb   abbv   goog   bldr   bro    c      clx    cpay   dva    fslr   ess    ben    holx   hsy    iex    kkr    len    meta   odfl   nvr    rf     ppl    pfg    solv   tpr    vtrs   tsn    wst
+alb    afl    bxp    avgo   avb    coin   cbre   cprt   dell   eog    fitb   ftv    foxa   fox    itw    hii    mtb    mtch   nxpi   pcar   pnw    dgx    sre    trgp   stt    vici   ups    wy
+ame    acn    app    ares   bx     chrw   cof    cmi    dpz    fico   exe    hwm    hal    gd     kvue   ibkr   met    lii    ndsn   nrg    rvty   pnc    ste    txn    tel    vmc    vrsn   wsm
+amgn   aapl   adp    azo    avy    cms    cvx    coo    dte    emr    es     gpc    hig    ice    idxx   podd   mmc    lw     psky   mos    pld    regn   ttwo   spg    sna    vz     vrsk   zbra
+axp    aep    aiz    bby    ato    cnc    cop    csx    etn    eqt    ea     gehc   it     ibm    intu   kmb    lvs    lmt    ndaq   nwsa   rmd    pnr    tmus   sbac   smci   vlo    unp    xyl
+a      amp    adsk   bfb    crl    schw   chd    duk    day    fis    fds    gs     hpq    jbht   iff    lrcx   ma     mkc    msci   nsc    psx    rop    sols   stx    trmb   gww    unh    wbd
+lnt    mmm    tech   bkng   ci     ccl    ctas   ctva   csgp   xom    ecl    hpe    hlt    kmi    jci    ip     tap    mck    omc    otis   psa    pool   ter    swk    v      ttd    usb    zts
+aos    algn   bmy    xyz    cmcsa  cinf   cl     cost   dal    eqr    eix    hsic   hum    incy   invh   mpc    mnst   mdlz   pltr   ms     pcg    pm     syy    sndk   ulta   vst    tmo    dis
+all    aon    blk    ball   csco   cnp    cor    dvn    ctra   eqix   expd   ge     hon    ir     klac   mdt    lin    ldos   nke    nue    rol    pwr    tsla   so     uhs    vlto   tfc    zbh
+adi    aes    acgl   t      cme    ko     dg     dri    de     eg     erie   has    gpn    jkhy   j      mlm    lyb    msft   nem    oxy    qcom   rtx    stld   rcl    udr    tjx    wmb    wfc
+amd    adbe   axon   bdx    ed     cat    dd     cvs    ceg    evrg   frt    hrl    hban   kim    intc   mrk    lyv    mcd    msi    panw   reg    pru    slb    sbux   tyl    uber   well   wynn
+amzn   apd    bk     bax    cpb    cah    glw    dxcm   crwd   exr    expe   hubb   fcx    kdp    lh     lly    mgm    nvda   nws    mco    rsg    hood   swks   shw    wab    uri    wat    wday
+apa    googl  ba     biib   cboe   cdw    dltr   dhr    ddog   ffiv   efx    hd     grmn   iqv    khc    mpwr   mrna   ni     orcl   orly   pep    pgr    snps   spgi   tsco   trv    wec
+abt    mo     aptv   bg     cb     cpt    dov    cci    epam   exc    elv    gl     gis    isrg   lhx    moh    mar    ntap   oke    ph     peg    ppg    tdy    syk    tt     wrb    wm
+are    aee    brkb   ajg    cag    cf     dhi    deck   fdx    etr    ebay   gm     gev    kr     jnj    low    mu     on     ntrs   payx   ptc    pypl   now    trow   wmt    tko    wdc
+
+. destring `r(varlist)', replace force
+amat already numeric; no replace
+aig already numeric; no replace
+apo already numeric; no replace
+abnb already numeric; no replace
+alb already numeric; no replace
+ame already numeric; no replace
+amgn already numeric; no replace
+axp already numeric; no replace
+a already numeric; no replace
+lnt already numeric; no replace
+aos already numeric; no replace
+all already numeric; no replace
+adi already numeric; no replace
+amd already numeric; no replace
+amzn already numeric; no replace
+apa already numeric; no replace
+abt already numeric; no replace
+are already numeric; no replace
+alle already numeric; no replace
+amcr already numeric; no replace
+aph already numeric; no replace
+abbv already numeric; no replace
+afl already numeric; no replace
+acn already numeric; no replace
+aapl already numeric; no replace
+aep already numeric; no replace
+amp already numeric; no replace
+mmm already numeric; no replace
+algn already numeric; no replace
+aon already numeric; no replace
+aes already numeric; no replace
+adbe already numeric; no replace
+apd already numeric; no replace
+googl already numeric; no replace
+mo already numeric; no replace
+aee already numeric; no replace
+awk already numeric; no replace
+amt already numeric; no replace
+akam already numeric; no replace
+goog already numeric; no replace
+bxp already numeric; no replace
+app already numeric; no replace
+adp already numeric; no replace
+aiz already numeric; no replace
+adsk already numeric; no replace
+tech already numeric; no replace
+bmy already numeric; no replace
+blk already numeric; no replace
+acgl already numeric; no replace
+axon already numeric; no replace
+bk already numeric; no replace
+ba already numeric; no replace
+aptv already numeric; no replace
+brkb already numeric; no replace
+bsx already numeric; no replace
+adm already numeric; no replace
+anet already numeric; no replace
+bldr already numeric; no replace
+avgo already numeric; no replace
+ares already numeric; no replace
+azo already numeric; no replace
+bby already numeric; no replace
+bfb already numeric; no replace
+bkng already numeric; no replace
+xyz already numeric; no replace
+ball already numeric; no replace
+t already numeric; no replace
+bdx already numeric; no replace
+bax already numeric; no replace
+biib already numeric; no replace
+bg already numeric; no replace
+ajg already numeric; no replace
+br already numeric; no replace
+bkr already numeric; no replace
+bac already numeric; no replace
+bro already numeric; no replace
+avb already numeric; no replace
+bx already numeric; no replace
+avy already numeric; no replace
+ato already numeric; no replace
+crl already numeric; no replace
+ci already numeric; no replace
+cmcsa already numeric; no replace
+csco already numeric; no replace
+cme already numeric; no replace
+ed already numeric; no replace
+cpb already numeric; no replace
+cboe already numeric; no replace
+cb already numeric; no replace
+cag already numeric; no replace
+carr already numeric; no replace
+ctsh already numeric; no replace
+cfg already numeric; no replace
+c already numeric; no replace
+coin already numeric; no replace
+chrw already numeric; no replace
+cms already numeric; no replace
+cnc already numeric; no replace
+schw already numeric; no replace
+ccl already numeric; no replace
+cinf already numeric; no replace
+cnp already numeric; no replace
+ko already numeric; no replace
+cat already numeric; no replace
+cah already numeric; no replace
+cdw already numeric; no replace
+cpt already numeric; no replace
+cf already numeric; no replace
+cmg already numeric; no replace
+chtr already numeric; no replace
+cdns already numeric; no replace
+clx already numeric; no replace
+cbre already numeric; no replace
+cof already numeric; no replace
+cvx already numeric; no replace
+cop already numeric; no replace
+chd already numeric; no replace
+ctas already numeric; no replace
+cl already numeric; no replace
+cor already numeric; no replace
+dg already numeric; no replace
+dd already numeric; no replace
+glw already numeric; no replace
+dltr already numeric; no replace
+dov already numeric; no replace
+dhi already numeric; no replace
+fang already numeric; no replace
+dash already numeric; no replace
+d already numeric; no replace
+cpay already numeric; no replace
+cprt already numeric; no replace
+cmi already numeric; no replace
+coo already numeric; no replace
+csx already numeric; no replace
+duk already numeric; no replace
+ctva already numeric; no replace
+cost already numeric; no replace
+dvn already numeric; no replace
+dri already numeric; no replace
+cvs already numeric; no replace
+dxcm already numeric; no replace
+dhr already numeric; no replace
+cci already numeric; no replace
+deck already numeric; no replace
+dlr already numeric; no replace
+stz already numeric; no replace
+dow already numeric; no replace
+dva already numeric; no replace
+dell already numeric; no replace
+dpz already numeric; no replace
+dte already numeric; no replace
+etn already numeric; no replace
+day already numeric; no replace
+csgp already numeric; no replace
+dal already numeric; no replace
+ctra already numeric; no replace
+de already numeric; no replace
+ceg already numeric; no replace
+crwd already numeric; no replace
+ddog already numeric; no replace
+epam already numeric; no replace
+fdx already numeric; no replace
+fe already numeric; no replace
+el already numeric; no replace
+ftnt already numeric; no replace
+fslr already numeric; no replace
+eog already numeric; no replace
+fico already numeric; no replace
+emr already numeric; no replace
+eqt already numeric; no replace
+fis already numeric; no replace
+xom already numeric; no replace
+eqr already numeric; no replace
+eqix already numeric; no replace
+eg already numeric; no replace
+evrg already numeric; no replace
+exr already numeric; no replace
+ffiv already numeric; no replace
+exc already numeric; no replace
+etr already numeric; no replace
+fisv already numeric; no replace
+f already numeric; no replace
+ew already numeric; no replace
+ess already numeric; no replace
+fitb already numeric; no replace
+exe already numeric; no replace
+es already numeric; no replace
+ea already numeric; no replace
+fds already numeric; no replace
+ecl already numeric; no replace
+eix already numeric; no replace
+expd already numeric; no replace
+erie already numeric; no replace
+frt already numeric; no replace
+expe already numeric; no replace
+efx already numeric; no replace
+elv already numeric; no replace
+ebay already numeric; no replace
+eme already numeric; no replace
+fast already numeric; no replace
+gild already numeric; no replace
+ben already numeric; no replace
+ftv already numeric; no replace
+hwm already numeric; no replace
+gpc already numeric; no replace
+gehc already numeric; no replace
+gs already numeric; no replace
+hpe already numeric; no replace
+hsic already numeric; no replace
+ge already numeric; no replace
+has already numeric; no replace
+hrl already numeric; no replace
+hubb already numeric; no replace
+hd already numeric; no replace
+gl already numeric; no replace
+gm already numeric; no replace
+doc already numeric; no replace
+hca already numeric; no replace
+hst already numeric; no replace
+holx already numeric; no replace
+foxa already numeric; no replace
+hal already numeric; no replace
+hig already numeric; no replace
+it already numeric; no replace
+hpq already numeric; no replace
+hlt already numeric; no replace
+hum already numeric; no replace
+hon already numeric; no replace
+gpn already numeric; no replace
+hban already numeric; no replace
+fcx already numeric; no replace
+grmn already numeric; no replace
+gis already numeric; no replace
+gev already numeric; no replace
+gddy already numeric; no replace
+gnrc already numeric; no replace
+gen already numeric; no replace
+hsy already numeric; no replace
+fox already numeric; no replace
+gd already numeric; no replace
+ice already numeric; no replace
+ibm already numeric; no replace
+jbht already numeric; no replace
+kmi already numeric; no replace
+incy already numeric; no replace
+ir already numeric; no replace
+jkhy already numeric; no replace
+kim already numeric; no replace
+kdp already numeric; no replace
+iqv already numeric; no replace
+isrg already numeric; no replace
+kr already numeric; no replace
+jpm already numeric; no replace
+key already numeric; no replace
+irm already numeric; no replace
+iex already numeric; no replace
+itw already numeric; no replace
+kvue already numeric; no replace
+idxx already numeric; no replace
+intu already numeric; no replace
+iff already numeric; no replace
+jci already numeric; no replace
+invh already numeric; no replace
+klac already numeric; no replace
+j already numeric; no replace
+intc already numeric; no replace
+lh already numeric; no replace
+khc already numeric; no replace
+lhx already numeric; no replace
+jnj already numeric; no replace
+ivz already numeric; no replace
+keys already numeric; no replace
+jbl already numeric; no replace
+kkr already numeric; no replace
+hii already numeric; no replace
+ibkr already numeric; no replace
+podd already numeric; no replace
+kmb already numeric; no replace
+lrcx already numeric; no replace
+ip already numeric; no replace
+mpc already numeric; no replace
+mdt already numeric; no replace
+mlm already numeric; no replace
+mrk already numeric; no replace
+lly already numeric; no replace
+mpwr already numeric; no replace
+moh already numeric; no replace
+low already numeric; no replace
+l already numeric; no replace
+mas already numeric; no replace
+lulu already numeric; no replace
+len already numeric; no replace
+mtb already numeric; no replace
+met already numeric; no replace
+mmc already numeric; no replace
+lvs already numeric; no replace
+ma already numeric; no replace
+tap already numeric; no replace
+mnst already numeric; no replace
+lin already numeric; no replace
+lyb already numeric; no replace
+lyv already numeric; no replace
+mgm already numeric; no replace
+mrna already numeric; no replace
+mar already numeric; no replace
+mu already numeric; no replace
+maa already numeric; no replace
+mchp already numeric; no replace
+mtd already numeric; no replace
+meta already numeric; no replace
+mtch already numeric; no replace
+lii already numeric; no replace
+lw already numeric; no replace
+lmt already numeric; no replace
+mkc already numeric; no replace
+mck already numeric; no replace
+mdlz already numeric; no replace
+ldos already numeric; no replace
+msft already numeric; no replace
+mcd already numeric; no replace
+nvda already numeric; no replace
+ni already numeric; no replace
+ntap already numeric; no replace
+on already numeric; no replace
+noc already numeric; no replace
+nclh already numeric; no replace
+pkg already numeric; no replace
+odfl already numeric; no replace
+nxpi already numeric; no replace
+ndsn already numeric; no replace
+psky already numeric; no replace
+ndaq already numeric; no replace
+msci already numeric; no replace
+omc already numeric; no replace
+pltr already numeric; no replace
+nke already numeric; no replace
+nem already numeric; no replace
+msi already numeric; no replace
+nws already numeric; no replace
+orcl already numeric; no replace
+oke already numeric; no replace
+ntrs already numeric; no replace
+nflx already numeric; no replace
+payc already numeric; no replace
+nee already numeric; no replace
+nvr already numeric; no replace
+pcar already numeric; no replace
+nrg already numeric; no replace
+mos already numeric; no replace
+nwsa already numeric; no replace
+nsc already numeric; no replace
+otis already numeric; no replace
+ms already numeric; no replace
+nue already numeric; no replace
+oxy already numeric; no replace
+panw already numeric; no replace
+mco already numeric; no replace
+orly already numeric; no replace
+ph already numeric; no replace
+payx already numeric; no replace
+o already numeric; no replace
+pg already numeric; no replace
+rjf already numeric; no replace
+rf already numeric; no replace
+pnw already numeric; no replace
+rvty already numeric; no replace
+pld already numeric; no replace
+rmd already numeric; no replace
+psx already numeric; no replace
+psa already numeric; no replace
+pcg already numeric; no replace
+rol already numeric; no replace
+qcom already numeric; no replace
+reg already numeric; no replace
+rsg already numeric; no replace
+pep already numeric; no replace
+peg already numeric; no replace
+ptc already numeric; no replace
+q already numeric; no replace
+rl already numeric; no replace
+rost already numeric; no replace
+ppl already numeric; no replace
+dgx already numeric; no replace
+pnc already numeric; no replace
+regn already numeric; no replace
+pnr already numeric; no replace
+rop already numeric; no replace
+pool already numeric; no replace
+pm already numeric; no replace
+pwr already numeric; no replace
+rtx already numeric; no replace
+pru already numeric; no replace
+hood already numeric; no replace
+pgr already numeric; no replace
+ppg already numeric; no replace
+pypl already numeric; no replace
+phm already numeric; no replace
+pfe already numeric; no replace
+rok already numeric; no replace
+pfg already numeric; no replace
+sre already numeric; no replace
+ste already numeric; no replace
+ttwo already numeric; no replace
+tmus already numeric; no replace
+sols already numeric; no replace
+ter already numeric; no replace
+syy already numeric; no replace
+tsla already numeric; no replace
+stld already numeric; no replace
+slb already numeric; no replace
+swks already numeric; no replace
+snps already numeric; no replace
+tdy already numeric; no replace
+now already numeric; no replace
+luv already numeric; no replace
+syf already numeric; no replace
+crm already numeric; no replace
+solv already numeric; no replace
+trgp already numeric; no replace
+txn already numeric; no replace
+spg already numeric; no replace
+sbac already numeric; no replace
+stx already numeric; no replace
+swk already numeric; no replace
+sndk already numeric; no replace
+so already numeric; no replace
+rcl already numeric; no replace
+sbux already numeric; no replace
+shw already numeric; no replace
+spgi already numeric; no replace
+syk already numeric; no replace
+trow already numeric; no replace
+tgt already numeric; no replace
+sjm already numeric; no replace
+sw already numeric; no replace
+tpr already numeric; no replace
+stt already numeric; no replace
+tel already numeric; no replace
+sna already numeric; no replace
+smci already numeric; no replace
+trmb already numeric; no replace
+v already numeric; no replace
+ulta already numeric; no replace
+uhs already numeric; no replace
+udr already numeric; no replace
+tyl already numeric; no replace
+wab already numeric; no replace
+tsco already numeric; no replace
+tt already numeric; no replace
+wmt already numeric; no replace
+tdg already numeric; no replace
+vtr already numeric; no replace
+txt already numeric; no replace
+vtrs already numeric; no replace
+vici already numeric; no replace
+vmc already numeric; no replace
+vz already numeric; no replace
+vlo already numeric; no replace
+gww already numeric; no replace
+ttd already numeric; no replace
+vst already numeric; no replace
+vlto already numeric; no replace
+tjx already numeric; no replace
+uber already numeric; no replace
+uri already numeric; no replace
+trv already numeric; no replace
+wrb already numeric; no replace
+tko already numeric; no replace
+ual already numeric; no replace
+vrtx already numeric; no replace
+tpl already numeric; no replace
+tsn already numeric; no replace
+ups already numeric; no replace
+vrsn already numeric; no replace
+vrsk already numeric; no replace
+unp already numeric; no replace
+unh already numeric; no replace
+usb already numeric; no replace
+tmo already numeric; no replace
+tfc already numeric; no replace
+wmb already numeric; no replace
+well already numeric; no replace
+wat already numeric; no replace
+wec already numeric; no replace
+wm already numeric; no replace
+wdc already numeric; no replace
+yum already numeric; no replace
+wtw already numeric; no replace
+xel already numeric; no replace
+wst already numeric; no replace
+wy already numeric; no replace
+wsm already numeric; no replace
+zbra already numeric; no replace
+xyl already numeric; no replace
+wbd already numeric; no replace
+zts already numeric; no replace
+dis already numeric; no replace
+zbh already numeric; no replace
+wfc already numeric; no replace
+wynn already numeric; no replace
+wday already numeric; no replace
+
+. 
+. local tickers_ok
+
+. foreach v of local L_todos {
+  2.     capture confirm variable `v'
+  3.     if _rc == 0 {
+  4.         local tickers_ok `tickers_ok' `v'
+  5.     }
+  6.     else {
+  7.         di as error "AVISO: ticker `v' no encontrado en CSV de retornos - se excluye"
+  8.     }
+  9. }
+AVISO: ticker mhk no encontrado en CSV de retornos - se excluye
+
+. keep fecha `tickers_ok'
+
+. 
+. local L_alto_ok
+
+. foreach v of local L_alto {
+  2.     capture confirm variable `v'
+  3.     if _rc == 0 local L_alto_ok `L_alto_ok' `v'
+  4. }
+
+. local L_alto `L_alto_ok'
+
+. 
+. local L_bajo_ok
+
+. foreach v of local L_bajo {
+  2.     capture confirm variable `v'
+  3.     if _rc == 0 local L_bajo_ok `L_bajo_ok' `v'
+  4. }
+
+. local L_bajo `L_bajo_ok'
+
+. 
+. di "Tickers válidos grupo alto: " `:word count `L_alto''
+Tickers válidos grupo alto: 59
+
+. di "Tickers válidos grupo bajo: " `:word count `L_bajo''
+Tickers válidos grupo bajo: 60
+
+. 
+. preserve
+
+.     keep fecha `L_alto'
+
+.     egen n_obs = rownonmiss(`L_alto')
+
+.     local n_alto : word count `L_alto'
+
+.     gen share = n_obs / `n_alto'
+
+.     summ fecha if share >= 0.70, meanonly
+
+.     local f_alto = r(min)
+
+.     di "Fecha inicio grupo alto (70% cobertura): " %td `f_alto'
+Fecha inicio grupo alto (70% cobertura): 20jun2001
+
+. restore
+
+. 
+. 
+. preserve
+
+.     keep fecha `L_bajo'
+
+.     egen n_obs = rownonmiss(`L_bajo')
+
+.     local n_bajo : word count `L_bajo'
+
+.     gen share = n_obs / `n_bajo'
+
+.     summ fecha if share >= 0.70, meanonly
+
+.     local f_bajo = r(min)
+
+.     di "Fecha inicio grupo bajo (70% cobertura): " %td `f_bajo'
+Fecha inicio grupo bajo (70% cobertura): 03may2000
+
+. restore
+
+. 
+. local f0 = max(`f_alto', `f_bajo')
+
+. di "Fecha de inicio común: " %td `f0'
+Fecha de inicio común: 20jun2001
+
+. drop if fecha < `f0'
+(7,951 observations deleted)
+
+. 
+. 
+. egen R_Tratado = rowmean(`L_alto')
+
+. 
+. egen R_Control = rowmean(`L_bajo')
+
+. 
+. gen S = R_Tratado - R_Control
+
+. 
+. keep fecha R_Tratado R_Control S
+
+. sort fecha
+
+. order fecha R_Tratado R_Control S
+
+. 
+. di ""
+
+
+. di "=== SPREAD CONSTRUIDO ==="
+=== SPREAD CONSTRUIDO ===
+
+. summ S, detail
+
+                              S
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%     -.014639      -.0394048
+ 5%    -.0086156      -.0378853
+10%    -.0063092      -.0320966       Obs               6,166
+25%    -.0031601      -.0270524       Sum of Wgt.       6,166
+
+50%    -.0000804                      Mean           5.52e-06
+                        Largest       Std. Dev.      .0055249
+75%     .0032064        .023584
+90%      .006445       .0239141       Variance       .0000305
+95%     .0088553       .0281383       Skewness      -.1358533
+99%     .0144752       .0300644       Kurtosis        5.62247
+
+. di "Observaciones: " _N
+Observaciones: 6166
+
+. 
+. tempfile spread_diario
+
+. save `spread_diario', replace
+(note: file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.000003 not found)
+file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.000003 saved
+
+. 
+. 
+. *MERGEAR SHOCKS
+. 
+. preserve
+
+.     use "${gpr}", clear
+
+.     rename date fecha
+
+.     keep fecha diff_GPR
+
+.     sort fecha
+
+.     by fecha: keep if _n == 1
+(0 observations deleted)
+
+.     tempfile gpr_clean
+
+.     save `gpr_clean', replace
+(note: file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.000005 not found)
+file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.000005 saved
+
+. restore
+
+. 
+. merge 1:1 fecha using `gpr_clean', keep(master match) nogen
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                           256
+        from master                       256  
+        from using                          0  
+
+    matched                             5,910  
+    -----------------------------------------
+
+. replace diff_GPR = 0 if missing(diff_GPR)
+(256 real changes made)
+
+. rename diff_GPR Shock_GPR
+
+. 
+. preserve        
+
+.     import delimited "${root}/FOMC_Bauer_Swanson.csv", clear varnames(1)
+(23 vars, 361 obs)
+
+. 
+.     ds date time, not
+unscheduled  ff2          ed2          ed4          sp500emini   tnote05      tbond        mps_orth     nfp_12m      slope_3m     tr_skew
+ff1          ed1          ed3          sp500        tnote02      tnote10      mps          nfp_surp     sp500_3m     bcom_3m
+
+.     foreach v of varlist `r(varlist)' {
+  2.         capture {
+  3.             replace `v' = subinstr(`v', ",", ".", .)
+  4.             destring `v', replace force
+  5.         }
+  6.     }
+
+.     
+.     rename date fecha_fomc
+
+. 
+.     gen fecha = date(fecha_fomc, "YMD")
+
+.     format fecha %td
+
+.     
+.     keep fecha mps mps_orth unscheduled
+
+.     rename mps Shock_FOMC_raw
+
+.     rename mps_orth Shock_FOMC_orth
+
+.     
+.     sort fecha
+
+.     by fecha: keep if _n == 1
+(7 observations deleted)
+
+.     
+.     tempfile fomc_clean
+
+.     save `fomc_clean', replace
+(note: file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.000007 not found)
+file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.000007 saved
+
+. restore
+
+. 
+. merge 1:1 fecha using `fomc_clean', keep(master match) nogen
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                         5,974
+        from master                     5,974  
+        from using                          0  
+
+    matched                               192  
+    -----------------------------------------
+
+. 
+. gen byte es_fomc = !missing(Shock_FOMC_orth)
+
+. gen byte es_fomc_scheduled = (es_fomc == 1 & unscheduled == 0)
+
+. 
+. di ""
+
+
+. di "FOMC DATES MERGED"
+FOMC DATES MERGED
+
+. count if es_fomc == 1
+  180
+
+. di "Total FOMC dates: " r(N)
+Total FOMC dates: 180
+
+. count if es_fomc_scheduled == 1
+  174
+
+. di "Scheduled FOMC dates: " r(N)
+Scheduled FOMC dates: 174
+
+. 
+. 
+. preserve
+
+.     import delimited "${epu}", clear varnames(1)
+(4 vars, 15055 obs)
+
+. 
+.     gen fecha = mdy(month, day, year)
+
+.     format fecha %td
+
+.     
+.     keep fecha daily_policy_index
+
+.     rename daily_policy_index EPU
+
+.     
+.     sort fecha
+
+.     gen Shock_EPU = EPU - EPU[_n-1]
+(1 missing value generated)
+
+.     
+.     drop if missing(Shock_EPU)
+(1 observation deleted)
+
+.     
+.     sort fecha
+
+.     by fecha: keep if _n == 1
+(0 observations deleted)
+
+.     
+.     tempfile epu_clean
+
+.     save `epu_clean', replace
+(note: file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.000009 not found)
+file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.000009 saved
+
+. restore
+
+. 
+. merge 1:1 fecha using `epu_clean', keep(master match) nogen
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                             0
+    matched                             6,166  
+    -----------------------------------------
+
+. replace Shock_EPU = 0 if missing(Shock_EPU)
+(0 real changes made)
+
+. 
+. 
+. sort fecha
+
+. order fecha R_Tratado R_Control S Shock_GPR Shock_FOMC_raw Shock_FOMC_orth ///
+>       es_fomc es_fomc_scheduled Shock_EPU
+
+. 
+. save "${outfinal}", replace
+file /Users/benjaminaunins/Desktop/FINAL TESIS/Tesis FINAL M2/Dataset_Final_Spread_Shocks.dta saved
+
+. 
+. di ""
+
+
+. di "DATASET FINAL GUARDADO"
+DATASET FINAL GUARDADO
+
+. di "Observaciones: " _N
+Observaciones: 6166
+
+. di "Variables: "
+Variables: 
+
+. describe, short
+
+Contains data from /Users/benjaminaunins/Desktop/FINAL TESIS/Tesis FINAL M2/Dataset_Final_Spread_Shocks.dta
+  obs:         6,166                          
+ vars:            12                          15 Jun 2026 12:31
+ size:       314,466                          
+Sorted by: fecha
+
+. summ S Shock_GPR Shock_FOMC_orth Shock_EPU, detail
+
+                              S
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%     -.014639      -.0394048
+ 5%    -.0086156      -.0378853
+10%    -.0063092      -.0320966       Obs               6,166
+25%    -.0031601      -.0270524       Sum of Wgt.       6,166
+
+50%    -.0000804                      Mean           5.52e-06
+                        Largest       Std. Dev.      .0055249
+75%     .0032064        .023584
+90%      .006445       .0239141       Variance       .0000305
+95%     .0088553       .0281383       Skewness      -.1358533
+99%     .0144752       .0300644       Kurtosis        5.62247
+
+                          Shock_GPR
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%    -100.0831      -232.8503
+ 5%    -57.36597      -227.1586
+10%    -43.23352      -194.9569       Obs               6,166
+25%    -18.06479      -182.8983       Sum of Wgt.       6,166
+
+50%     3.967403                      Mean           7.479446
+                        Largest       Std. Dev.      43.38702
+75%     32.13107       231.9795
+90%     60.92282       250.5251       Variance       1882.433
+95%     79.37886       317.4201       Skewness       .4060034
+99%     121.7197       422.5464       Kurtosis       6.390449
+
+                          MPS_ORTH
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%       -.1195         -.1353
+ 5%      -.07895         -.1195
+10%      -.05585          -.107       Obs                 180
+25%       -.0194         -.0964       Sum of Wgt.         180
+
+50%        .0033                      Mean           .0058789
+                        Largest       Std. Dev.       .049215
+75%        .0331          .1184
+90%        .0659          .1355       Variance       .0024221
+95%       .08905           .141       Skewness       .1584287
+99%         .141          .1607       Kurtosis       3.706151
+
+                          Shock_EPU
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%      -233.59        -952.78
+ 5%      -117.21        -562.88
+10%       -80.14        -530.38       Obs               6,166
+25%       -37.72        -498.72       Sum of Wgt.       6,166
+
+50%    -5.709999                      Mean          -8.167133
+                        Largest       Std. Dev.      73.59627
+75%        24.41         393.67
+90%         62.4         457.72       Variance       5416.411
+95%        93.37          745.2       Skewness      -.3432823
+99%       189.32         872.82       Kurtosis       17.89405
+
+. 
+. *REGRESIONES
+. 
+. use "${outfinal}", clear
+
+. sort fecha
+
+. gen long t = _n
+
+. tsset t
+        time variable:  t, 1 to 6166
+                delta:  1 unit
+
+. 
+. capture program drop construir_fwd
+
+. program define construir_fwd
+  1.     args varname spread_var k
+  2.     
+.     quietly {
+  3.         capture drop `varname'
+  4.         gen double `varname' = 0
+  5.         forvalues j = 1/`k' {
+  6.             replace `varname' = `varname' + `spread_var'[_n+`j']
+  7.         }
+  8.         replace `varname' = `varname' / `k'
+  9.         replace `varname' = . if _n > _N - `k'
+ 10.     }
+ 11. end
+
+. 
+. di ""
+
+
+. di "REGRESIÓN A: GEOPOLITICAL RISK (GPR)"
+REGRESIÓN A: GEOPOLITICAL RISK (GPR)
+
+. di ""
+
+
+. 
+. foreach k in 1 2 5 10 20 {
+  2.     construir_fwd y_fwd_`k' S `k'
+  3.     
+.     di "--- Ventana forward: `k' días ---"
+  4.     newey y_fwd_`k' Shock_GPR, lag(`k') force
+  5.     di ""
+  6. }
+--- Ventana forward: 1 días ---
+
+Regression with Newey-West standard errors      Number of obs     =      6,165
+maximum lag: 1                                  F(  1,      6163) =       1.65
+                                                Prob > F          =     0.1992
+
+------------------------------------------------------------------------------
+             |             Newey-West
+     y_fwd_1 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+   Shock_GPR |  -2.08e-06   1.62e-06    -1.28   0.199    -5.25e-06    1.09e-06
+       _cons |   .0000184   .0000726     0.25   0.800    -.0001239    .0001607
+------------------------------------------------------------------------------
+
+--- Ventana forward: 2 días ---
+
+Regression with Newey-West standard errors      Number of obs     =      6,164
+maximum lag: 2                                  F(  1,      6162) =       4.70
+                                                Prob > F          =     0.0301
+
+------------------------------------------------------------------------------
+             |             Newey-West
+     y_fwd_2 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+   Shock_GPR |  -2.23e-06   1.03e-06    -2.17   0.030    -4.25e-06   -2.15e-07
+       _cons |   .0000209   .0000658     0.32   0.751    -.0001082    .0001499
+------------------------------------------------------------------------------
+
+--- Ventana forward: 5 días ---
+
+Regression with Newey-West standard errors      Number of obs     =      6,161
+maximum lag: 5                                  F(  1,      6159) =       1.29
+                                                Prob > F          =     0.2570
+
+------------------------------------------------------------------------------
+             |             Newey-West
+     y_fwd_5 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+   Shock_GPR |  -6.44e-07   5.68e-07    -1.13   0.257    -1.76e-06    4.70e-07
+       _cons |   .0000113   .0000595     0.19   0.850    -.0001054    .0001279
+------------------------------------------------------------------------------
+
+--- Ventana forward: 10 días ---
+
+Regression with Newey-West standard errors      Number of obs     =      6,156
+maximum lag: 10                                 F(  1,      6154) =       1.77
+                                                Prob > F          =     0.1835
+
+------------------------------------------------------------------------------
+             |             Newey-West
+    y_fwd_10 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+   Shock_GPR |  -4.58e-07   3.44e-07    -1.33   0.184    -1.13e-06    2.17e-07
+       _cons |   .0000119   .0000569     0.21   0.834    -.0000997    .0001235
+------------------------------------------------------------------------------
+
+--- Ventana forward: 20 días ---
+
+Regression with Newey-West standard errors      Number of obs     =      6,146
+maximum lag: 20                                 F(  1,      6144) =       1.46
+                                                Prob > F          =     0.2265
+
+------------------------------------------------------------------------------
+             |             Newey-West
+    y_fwd_20 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+   Shock_GPR |  -2.69e-07   2.22e-07    -1.21   0.226    -7.05e-07    1.67e-07
+       _cons |   .0000108   .0000572     0.19   0.851    -.0001014    .0001229
+------------------------------------------------------------------------------
+
+
+. 
+. gen asinh_GPR = asinh(Shock_GPR)
+
+. foreach k in 1 5 10 {
+  2.     di "--- Robustez asinh, ventana `k' días ---"
+  3.     newey y_fwd_`k' asinh_GPR, lag(`k') force
+  4.     di ""
+  5. }
+--- Robustez asinh, ventana 1 días ---
+
+Regression with Newey-West standard errors      Number of obs     =      6,165
+maximum lag: 1                                  F(  1,      6163) =       1.78
+                                                Prob > F          =     0.1826
+
+------------------------------------------------------------------------------
+             |             Newey-West
+     y_fwd_1 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+   asinh_GPR |  -.0000242   .0000181    -1.33   0.183    -.0000597    .0000114
+       _cons |   .0000166   .0000722     0.23   0.819     -.000125    .0001581
+------------------------------------------------------------------------------
+
+--- Robustez asinh, ventana 5 días ---
+
+Regression with Newey-West standard errors      Number of obs     =      6,161
+maximum lag: 5                                  F(  1,      6159) =       2.76
+                                                Prob > F          =     0.0969
+
+------------------------------------------------------------------------------
+             |             Newey-West
+     y_fwd_5 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+   asinh_GPR |   -.000011   6.60e-06    -1.66   0.097    -.0000239    1.98e-06
+       _cons |   .0000127   .0000596     0.21   0.832    -.0001042    .0001295
+------------------------------------------------------------------------------
+
+--- Robustez asinh, ventana 10 días ---
+
+Regression with Newey-West standard errors      Number of obs     =      6,156
+maximum lag: 10                                 F(  1,      6154) =       2.17
+                                                Prob > F          =     0.1411
+
+------------------------------------------------------------------------------
+             |             Newey-West
+    y_fwd_10 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+   asinh_GPR |  -6.01e-06   4.08e-06    -1.47   0.141     -.000014    2.00e-06
+       _cons |   .0000119   .0000569     0.21   0.834    -.0000997    .0001235
+------------------------------------------------------------------------------
+
+
+. drop asinh_GPR
+
+. 
+. di ""
+
+
+. di "REGRESIÓN B: FOMC MONETARY POLICY SURPRISES"
+REGRESIÓN B: FOMC MONETARY POLICY SURPRISES
+
+. di ""
+
+
+. 
+. 
+. foreach k in 1 2 5 10 20 {
+  2.     construir_fwd y_fwd_`k' S `k'
+  3.     
+.     di "Ventana forward: `k' días"
+  4.     reg y_fwd_`k' Shock_FOMC_orth if es_fomc_scheduled == 1, robust
+  5.     di ""
+  6. }
+Ventana forward: 1 días
+
+Linear regression                               Number of obs     =        174
+                                                F(1, 172)         =       0.77
+                                                Prob > F          =     0.3807
+                                                R-squared         =     0.0058
+                                                Root MSE          =     .00631
+
+---------------------------------------------------------------------------------
+                |               Robust
+        y_fwd_1 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |   .0098976   .0112613     0.88   0.381    -.0123304    .0321257
+          _cons |  -.0004583   .0004701    -0.97   0.331    -.0013861    .0004695
+---------------------------------------------------------------------------------
+
+Ventana forward: 2 días
+
+Linear regression                               Number of obs     =        174
+                                                F(1, 172)         =       0.12
+                                                Prob > F          =     0.7241
+                                                R-squared         =     0.0013
+                                                Root MSE          =     .00437
+
+---------------------------------------------------------------------------------
+                |               Robust
+        y_fwd_2 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |   .0031857   .0090112     0.35   0.724    -.0146012    .0209725
+          _cons |  -.0004317    .000331    -1.30   0.194     -.001085    .0002216
+---------------------------------------------------------------------------------
+
+Ventana forward: 5 días
+
+Linear regression                               Number of obs     =        174
+                                                F(1, 172)         =       1.24
+                                                Prob > F          =     0.2668
+                                                R-squared         =     0.0095
+                                                Root MSE          =      .0025
+
+---------------------------------------------------------------------------------
+                |               Robust
+        y_fwd_5 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |   .0050209    .004507     1.11   0.267    -.0038751     .013917
+          _cons |  -.0001247   .0001869    -0.67   0.506    -.0004936    .0002442
+---------------------------------------------------------------------------------
+
+Ventana forward: 10 días
+
+Linear regression                               Number of obs     =        174
+                                                F(1, 172)         =       1.30
+                                                Prob > F          =     0.2553
+                                                R-squared         =     0.0087
+                                                Root MSE          =     .00156
+
+---------------------------------------------------------------------------------
+                |               Robust
+       y_fwd_10 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |   .0029986    .002627     1.14   0.255    -.0021867    .0081838
+          _cons |    .000032   .0001208     0.26   0.791    -.0002065    .0002705
+---------------------------------------------------------------------------------
+
+Ventana forward: 20 días
+
+Linear regression                               Number of obs     =        174
+                                                F(1, 172)         =       3.16
+                                                Prob > F          =     0.0771
+                                                R-squared         =     0.0192
+                                                Root MSE          =     .00117
+
+---------------------------------------------------------------------------------
+                |               Robust
+       y_fwd_20 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |   .0033556   .0018867     1.78   0.077    -.0003686    .0070797
+          _cons |   .0000286   .0000886     0.32   0.747    -.0001463    .0002035
+---------------------------------------------------------------------------------
+
+
+. 
+. 
+. foreach k in 1 5 10 {
+  2.     di "Ventana forward: `k' días"
+  3.     reg y_fwd_`k' Shock_FOMC_raw if es_fomc_scheduled == 1, robust
+  4.     di ""
+  5. }
+Ventana forward: 1 días
+
+Linear regression                               Number of obs     =        174
+                                                F(1, 172)         =       4.60
+                                                Prob > F          =     0.0334
+                                                R-squared         =     0.0257
+                                                Root MSE          =     .00624
+
+--------------------------------------------------------------------------------
+               |               Robust
+       y_fwd_1 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+---------------+----------------------------------------------------------------
+Shock_FOMC_raw |   .0190563   .0088879     2.14   0.033     .0015128    .0365998
+         _cons |  -.0004631    .000475    -0.97   0.331    -.0014007    .0004746
+--------------------------------------------------------------------------------
+
+Ventana forward: 5 días
+
+Linear regression                               Number of obs     =        174
+                                                F(1, 172)         =       2.16
+                                                Prob > F          =     0.1434
+                                                R-squared         =     0.0126
+                                                Root MSE          =      .0025
+
+--------------------------------------------------------------------------------
+               |               Robust
+       y_fwd_5 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+---------------+----------------------------------------------------------------
+Shock_FOMC_raw |   .0052918      .0036     1.47   0.143     -.001814    .0123975
+         _cons |  -.0001154   .0001881    -0.61   0.540    -.0004866    .0002558
+--------------------------------------------------------------------------------
+
+Ventana forward: 10 días
+
+Linear regression                               Number of obs     =        174
+                                                F(1, 172)         =       0.35
+                                                Prob > F          =     0.5528
+                                                R-squared         =     0.0026
+                                                Root MSE          =     .00157
+
+--------------------------------------------------------------------------------
+               |               Robust
+      y_fwd_10 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+---------------+----------------------------------------------------------------
+Shock_FOMC_raw |   .0014905    .002506     0.59   0.553    -.0034561     .006437
+         _cons |    .000042   .0001204     0.35   0.727    -.0001957    .0002798
+--------------------------------------------------------------------------------
+
+
+. 
+. 
+. foreach k in 1 5 10 {
+  2.     di "Ventana forward: `k' días"
+  3.     reg y_fwd_`k' Shock_FOMC_orth if es_fomc == 1, robust
+  4.     di ""
+  5. }
+Ventana forward: 1 días
+
+Linear regression                               Number of obs     =        180
+                                                F(1, 178)         =       0.26
+                                                Prob > F          =     0.6106
+                                                R-squared         =     0.0018
+                                                Root MSE          =     .00628
+
+---------------------------------------------------------------------------------
+                |               Robust
+        y_fwd_1 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |   .0054776   .0107375     0.51   0.611    -.0157116    .0266668
+          _cons |  -.0004791   .0004599    -1.04   0.299    -.0013866    .0004284
+---------------------------------------------------------------------------------
+
+Ventana forward: 5 días
+
+Linear regression                               Number of obs     =        180
+                                                F(1, 178)         =       1.20
+                                                Prob > F          =     0.2752
+                                                R-squared         =     0.0088
+                                                Root MSE          =     .00252
+
+---------------------------------------------------------------------------------
+                |               Robust
+        y_fwd_5 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |   .0048014   .0043868     1.09   0.275    -.0038554    .0134582
+          _cons |  -.0001214   .0001848    -0.66   0.512    -.0004861    .0002432
+---------------------------------------------------------------------------------
+
+Ventana forward: 10 días
+
+Linear regression                               Number of obs     =        180
+                                                F(1, 178)         =       1.48
+                                                Prob > F          =     0.2258
+                                                R-squared         =     0.0093
+                                                Root MSE          =     .00157
+
+---------------------------------------------------------------------------------
+                |               Robust
+       y_fwd_10 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |   .0030825   .0025359     1.22   0.226    -.0019218    .0080868
+          _cons |   .0000149   .0001202     0.12   0.902    -.0002223     .000252
+---------------------------------------------------------------------------------
+
+
+. 
+. 
+. di ""
+
+
+. di "REGRESIÓN B-USMPD: FOMC - MP1 del USMPD (Acosta et al. 2025)"
+REGRESIÓN B-USMPD: FOMC - MP1 del USMPD (Acosta et al. 2025)
+
+. di ""
+
+
+. 
+. preserve
+
+.     import delimited "${root}/USMPD_Monetary_Events.csv", clear varnames(1) delimiter(";")
+(37 vars, 275 obs)
+
+.     
+.     * Fix comas decimales
+.     ds date date_time, not
+ïdate        pc           ff1          ff4          ed1          ed4          ed7          ois2y        ust2y        ust30y       tips30y      dxy
+sep          mp1          ff2          ff5          ed2          ed5          ed8          ust3m        ust5y        tips5y       sp500        eurusd
+unscheduled  mp2          ff3          ff6          ed3          ed6          ois1y        ust6m        ust10y       tips10y      spfut        usdjpy
+
+.     foreach v of varlist `r(varlist)' {
+  2.         capture {
+  3.             replace `v' = subinstr(`v', ",", ".", .)
+  4.             destring `v', replace force
+  5.         }
+  6.     }
+
+.     
+.     gen fecha_usmpd = date(substr(date_time, 1, 10), "YMD")
+
+.     format fecha_usmpd %td
+
+.     
+.     keep fecha_usmpd mp1 unscheduled
+
+.     rename fecha_usmpd fecha
+
+.     rename mp1 Shock_USMPD_MP1
+
+.     rename unscheduled Unscheduled_USMPD
+
+.     
+.     gen byte es_usmpd = 1
+
+.     gen byte es_usmpd_scheduled = (Unscheduled_USMPD == 0)
+
+.     
+.     sort fecha
+
+.     by fecha: keep if _n == 1
+(0 observations deleted)
+
+.     
+.     tempfile usmpd_clean
+
+.     save `usmpd_clean', replace
+(note: file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.00000b not found)
+file /var/folders/03/djrqt9d52xs4lthb5b5j6v4c0000gn/T//S_12629.00000b saved
+
+. restore
+
+. 
+. merge 1:1 fecha using `usmpd_clean', keep(master match) nogen
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                         5,958
+        from master                     5,958  
+        from using                          0  
+
+    matched                               208  
+    -----------------------------------------
+
+. replace es_usmpd = 0 if missing(es_usmpd)
+(5,958 real changes made)
+
+. replace es_usmpd_scheduled = 0 if missing(es_usmpd_scheduled)
+(5,958 real changes made)
+
+. 
+. sort fecha
+
+. tsset t
+        time variable:  t, 1 to 6166
+                delta:  1 unit
+
+. 
+. di "USMPD FOMC dates merged: "
+USMPD FOMC dates merged: 
+
+. count if es_usmpd == 1
+  208
+
+. di "Total: " r(N)
+Total: 208
+
+. count if es_usmpd_scheduled == 1
+  196
+
+. di "Scheduled: " r(N)
+Scheduled: 196
+
+. 
+. 
+. di ""
+
+
+. di " SDs PARA TABLA DE MAGNITUDES - M1 MUESTRA COMPLETA"
+ SDs PARA TABLA DE MAGNITUDES - M1 MUESTRA COMPLETA
+
+. di ""
+
+
+. 
+. di "SD del spread S (diario)"
+SD del spread S (diario)
+
+. summ S, detail
+
+                              S
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%     -.014639      -.0394048
+ 5%    -.0086156      -.0378853
+10%    -.0063092      -.0320966       Obs               6,166
+25%    -.0031601      -.0270524       Sum of Wgt.       6,166
+
+50%    -.0000804                      Mean           5.52e-06
+                        Largest       Std. Dev.      .0055249
+75%     .0032064        .023584
+90%      .006445       .0239141       Variance       .0000305
+95%     .0088553       .0281383       Skewness      -.1358533
+99%     .0144752       .0300644       Kurtosis        5.62247
+
+. 
+. di ""
+
+
+. di "SDs de spread forward (1, 2, 5, 10, 20 dias)"
+SDs de spread forward (1, 2, 5, 10, 20 dias)
+
+. foreach k in 1 2 5 10 20 {
+  2.     capture drop _sd_fwd_S_`k'
+  3.     construir_fwd _sd_fwd_S_`k' S `k'
+  4. }
+
+. summ _sd_fwd_S_1 _sd_fwd_S_2 _sd_fwd_S_5 _sd_fwd_S_10 _sd_fwd_S_20
+
+    Variable |        Obs        Mean    Std. Dev.       Min        Max
+-------------+---------------------------------------------------------
+ _sd_fwd_S_1 |      6,165    2.91e-06    .0055215  -.0394048   .0300644
+ _sd_fwd_S_2 |      6,164    4.16e-06    .0039541   -.031051    .022327
+ _sd_fwd_S_5 |      6,161    6.45e-06      .00247  -.0158873   .0133003
+_sd_fwd_S_10 |      6,156    8.49e-06    .0017061  -.0089195   .0087968
+_sd_fwd_S_20 |      6,146    8.75e-06    .0011951  -.0058489    .005845
+
+. 
+. di ""
+
+
+. di "SD shocks diarios (toda la muestra)"
+SD shocks diarios (toda la muestra)
+
+. summ Shock_GPR Shock_EPU
+
+    Variable |        Obs        Mean    Std. Dev.       Min        Max
+-------------+---------------------------------------------------------
+   Shock_GPR |      6,166    7.479446    43.38702  -232.8503   422.5464
+   Shock_EPU |      6,166   -8.167133    73.59627    -952.78     872.82
+
+. 
+. di ""
+
+
+. di "SD shocks FOMC (solo dias de reunion programada - Bauer-Swanson)"
+SD shocks FOMC (solo dias de reunion programada - Bauer-Swanson)
+
+. summ Shock_FOMC_orth Shock_FOMC_raw if es_fomc_scheduled == 1
+
+    Variable |        Obs        Mean    Std. Dev.       Min        Max
+-------------+---------------------------------------------------------
+Shock_FOMC~h |        174    .0046753    .0485182     -.1353      .1607
+Shock_FOMC~w |        174    .0026799     .053115     -.2495      .1519
+
+. 
+. di ""
+
+
+. di "SD shocks FOMC (todas las reuniones incluido extraordinarias)"
+SD shocks FOMC (todas las reuniones incluido extraordinarias)
+
+. summ Shock_FOMC_orth Shock_FOMC_raw if es_fomc == 1
+
+    Variable |        Obs        Mean    Std. Dev.       Min        Max
+-------------+---------------------------------------------------------
+Shock_FOMC~h |        180    .0058789     .049215     -.1353      .1607
+Shock_FOMC~w |        180      .00265     .053093     -.2495      .1519
+
+. 
+. di ""
+
+
+. di "SD shock USMPD MP1 (solo reuniones programadas)"
+SD shock USMPD MP1 (solo reuniones programadas)
+
+. summ Shock_USMPD_MP1 if es_usmpd_scheduled == 1
+
+    Variable |        Obs        Mean    Std. Dev.       Min        Max
+-------------+---------------------------------------------------------
+Shock_USMP~1 |        196   -.0029872    .0360457     -.2125       .125
+
+. 
+. di ""
+
+
+. di "SD shock USMPD MP1 (todas las reuniones)"
+SD shock USMPD MP1 (todas las reuniones)
+
+. summ Shock_USMPD_MP1 if es_usmpd == 1
+
+    Variable |        Obs        Mean    Std. Dev.       Min        Max
+-------------+---------------------------------------------------------
+Shock_USMP~1 |        208   -.0077545    .0546229      -.465       .125
+
+. 
+. 
+. foreach k in 1 2 5 10 20 {
+  2.     construir_fwd y_fwd_`k' S `k'
+  3.     
+.     di "Ventana forward: `k' días"
+  4.     reg y_fwd_`k' Shock_USMPD_MP1 if es_usmpd_scheduled == 1, robust
+  5.     di ""
+  6. }
+Ventana forward: 1 días
+
+Linear regression                               Number of obs     =        196
+                                                F(1, 194)         =       0.30
+                                                Prob > F          =     0.5840
+                                                R-squared         =     0.0018
+                                                Root MSE          =     .00664
+
+---------------------------------------------------------------------------------
+                |               Robust
+        y_fwd_1 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_USMPD_MP1 |   .0078501   .0143142     0.55   0.584    -.0203814    .0360815
+          _cons |  -.0001253   .0004746    -0.26   0.792    -.0010613    .0008107
+---------------------------------------------------------------------------------
+
+Ventana forward: 2 días
+
+Linear regression                               Number of obs     =        196
+                                                F(1, 194)         =       0.07
+                                                Prob > F          =     0.7852
+                                                R-squared         =     0.0010
+                                                Root MSE          =     .00474
+
+---------------------------------------------------------------------------------
+                |               Robust
+        y_fwd_2 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_USMPD_MP1 |  -.0040969   .0150077    -0.27   0.785    -.0336962    .0255024
+          _cons |  -.0002292   .0003337    -0.69   0.493    -.0008874     .000429
+---------------------------------------------------------------------------------
+
+Ventana forward: 5 días
+
+Linear regression                               Number of obs     =        196
+                                                F(1, 194)         =       0.51
+                                                Prob > F          =     0.4772
+                                                R-squared         =     0.0042
+                                                Root MSE          =     .00268
+
+---------------------------------------------------------------------------------
+                |               Robust
+        y_fwd_5 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_USMPD_MP1 |   -.004838   .0067935    -0.71   0.477    -.0182365    .0085606
+          _cons |  -.0000284   .0001908    -0.15   0.882    -.0004047    .0003479
+---------------------------------------------------------------------------------
+
+Ventana forward: 10 días
+
+Linear regression                               Number of obs     =        196
+                                                F(1, 194)         =       0.06
+                                                Prob > F          =     0.8009
+                                                R-squared         =     0.0004
+                                                Root MSE          =     .00169
+
+---------------------------------------------------------------------------------
+                |               Robust
+       y_fwd_10 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_USMPD_MP1 |  -.0009755   .0038637    -0.25   0.801    -.0085959    .0066448
+          _cons |    .000045   .0001194     0.38   0.707    -.0001905    .0002805
+---------------------------------------------------------------------------------
+
+Ventana forward: 20 días
+
+Linear regression                               Number of obs     =        195
+                                                F(1, 193)         =       1.44
+                                                Prob > F          =     0.2322
+                                                R-squared         =     0.0045
+                                                Root MSE          =      .0012
+
+---------------------------------------------------------------------------------
+                |               Robust
+       y_fwd_20 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_USMPD_MP1 |   .0022394   .0018686     1.20   0.232    -.0014461    .0059249
+          _cons |   .0000278   .0000865     0.32   0.749    -.0001429    .0001984
+---------------------------------------------------------------------------------
+
+
+. 
+. di "USMPD MP1, todas las reuniones"
+USMPD MP1, todas las reuniones
+
+. di ""
+
+
+. 
+. foreach k in 1 5 10 {
+  2.     di "Ventana forward: `k' días"
+  3.     reg y_fwd_`k' Shock_USMPD_MP1 if es_usmpd == 1, robust
+  4.     di ""
+  5. }
+Ventana forward: 1 días
+
+Linear regression                               Number of obs     =        208
+                                                F(1, 206)         =       0.30
+                                                Prob > F          =     0.5875
+                                                R-squared         =     0.0012
+                                                Root MSE          =     .00687
+
+---------------------------------------------------------------------------------
+                |               Robust
+        y_fwd_1 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_USMPD_MP1 |  -.0044248   .0081434    -0.54   0.587    -.0204798    .0116303
+          _cons |  -.0003316   .0004798    -0.69   0.490    -.0012776    .0006144
+---------------------------------------------------------------------------------
+
+Ventana forward: 5 días
+
+Linear regression                               Number of obs     =        208
+                                                F(1, 206)         =       1.79
+                                                Prob > F          =     0.1819
+                                                R-squared         =     0.0083
+                                                Root MSE          =     .00267
+
+---------------------------------------------------------------------------------
+                |               Robust
+        y_fwd_5 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_USMPD_MP1 |  -.0044633   .0033321    -1.34   0.182    -.0110326    .0021061
+          _cons |  -.0000808   .0001861    -0.43   0.665    -.0004477    .0002861
+---------------------------------------------------------------------------------
+
+Ventana forward: 10 días
+
+Linear regression                               Number of obs     =        208
+                                                F(1, 206)         =       2.88
+                                                Prob > F          =     0.0914
+                                                R-squared         =     0.0179
+                                                Root MSE          =     .00168
+
+---------------------------------------------------------------------------------
+                |               Robust
+       y_fwd_10 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_USMPD_MP1 |  -.0041459   .0024444    -1.70   0.091    -.0089652    .0006734
+          _cons |   .0000409   .0001147     0.36   0.722    -.0001852    .0002669
+---------------------------------------------------------------------------------
+
+
+. 
+. 
+. capture drop zlb
+
+. gen byte zlb = 0
+
+. replace zlb = 1 if fecha >= td(16dec2008) & fecha <= td(16dec2015)
+(1,763 real changes made)
+
+. replace zlb = 1 if fecha >= td(15mar2020) & fecha <= td(16mar2022)
+(506 real changes made)
+
+. 
+. di "USMPD MP1, excluyendo ZLB"
+USMPD MP1, excluyendo ZLB
+
+. di ""
+
+
+. 
+. foreach k in 1 5 10 {
+  2.     di "Ventana forward: `k' días"
+  3.     reg y_fwd_`k' Shock_USMPD_MP1 if es_usmpd_scheduled == 1 & zlb == 0, robust
+  4.     di ""
+  5. }
+Ventana forward: 1 días
+
+Linear regression                               Number of obs     =        123
+                                                F(1, 121)         =       0.08
+                                                Prob > F          =     0.7718
+                                                R-squared         =     0.0008
+                                                Root MSE          =     .00653
+
+---------------------------------------------------------------------------------
+                |               Robust
+        y_fwd_1 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_USMPD_MP1 |    .004242   .0145958     0.29   0.772    -.0246542    .0331383
+          _cons |  -.0003947   .0005904    -0.67   0.505    -.0015636    .0007743
+---------------------------------------------------------------------------------
+
+Ventana forward: 5 días
+
+Linear regression                               Number of obs     =        123
+                                                F(1, 121)         =       0.25
+                                                Prob > F          =     0.6177
+                                                R-squared         =     0.0040
+                                                Root MSE          =     .00255
+
+---------------------------------------------------------------------------------
+                |               Robust
+        y_fwd_5 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_USMPD_MP1 |   -.003786   .0075652    -0.50   0.618    -.0187632    .0111912
+          _cons |   -.000016   .0002296    -0.07   0.945    -.0004705    .0004385
+---------------------------------------------------------------------------------
+
+Ventana forward: 10 días
+
+Linear regression                               Number of obs     =        123
+                                                F(1, 121)         =       0.00
+                                                Prob > F          =     0.9511
+                                                R-squared         =     0.0000
+                                                Root MSE          =     .00163
+
+---------------------------------------------------------------------------------
+                |               Robust
+       y_fwd_10 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_USMPD_MP1 |   .0002571   .0041854     0.06   0.951    -.0080289    .0085431
+          _cons |    .000078   .0001461     0.53   0.595    -.0002113    .0003672
+---------------------------------------------------------------------------------
+
+
+. 
+. 
+. di ""
+
+
+. di "REGRESIÓN C: ECONOMIC POLICY UNCERTAINTY (EPU)"
+REGRESIÓN C: ECONOMIC POLICY UNCERTAINTY (EPU)
+
+. di ""
+
+
+. 
+. foreach k in 1 2 5 10 20 {
+  2.     construir_fwd y_fwd_`k' S `k'
+  3.     
+.     di "Ventana forward: `k' días"
+  4.     newey y_fwd_`k' Shock_EPU, lag(`k') force
+  5.     di ""
+  6. }
+Ventana forward: 1 días
+
+Regression with Newey-West standard errors      Number of obs     =      6,165
+maximum lag: 1                                  F(  1,      6163) =       0.30
+                                                Prob > F          =     0.5836
+
+------------------------------------------------------------------------------
+             |             Newey-West
+     y_fwd_1 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+   Shock_EPU |   5.72e-07   1.04e-06     0.55   0.584    -1.47e-06    2.62e-06
+       _cons |   7.58e-06   .0000721     0.11   0.916    -.0001337    .0001489
+------------------------------------------------------------------------------
+
+Ventana forward: 2 días
+
+Regression with Newey-West standard errors      Number of obs     =      6,164
+maximum lag: 2                                  F(  1,      6162) =       1.54
+                                                Prob > F          =     0.2145
+
+------------------------------------------------------------------------------
+             |             Newey-West
+     y_fwd_2 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+   Shock_EPU |   8.22e-07   6.63e-07     1.24   0.215    -4.76e-07    2.12e-06
+       _cons |   .0000109   .0000654     0.17   0.868    -.0001173     .000139
+------------------------------------------------------------------------------
+
+Ventana forward: 5 días
+
+Regression with Newey-West standard errors      Number of obs     =      6,161
+maximum lag: 5                                  F(  1,      6159) =       0.00
+                                                Prob > F          =     0.9746
+
+------------------------------------------------------------------------------
+             |             Newey-West
+     y_fwd_5 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+   Shock_EPU |  -1.13e-08   3.53e-07    -0.03   0.975    -7.03e-07    6.80e-07
+       _cons |   6.36e-06   .0000595     0.11   0.915    -.0001102    .0001229
+------------------------------------------------------------------------------
+
+Ventana forward: 10 días
+
+Regression with Newey-West standard errors      Number of obs     =      6,156
+maximum lag: 10                                 F(  1,      6154) =       0.34
+                                                Prob > F          =     0.5595
+
+------------------------------------------------------------------------------
+             |             Newey-West
+    y_fwd_10 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+   Shock_EPU |  -1.23e-07   2.11e-07    -0.58   0.560    -5.37e-07    2.91e-07
+       _cons |   7.49e-06   .0000567     0.13   0.895    -.0001036    .0001186
+------------------------------------------------------------------------------
+
+Ventana forward: 20 días
+
+Regression with Newey-West standard errors      Number of obs     =      6,146
+maximum lag: 20                                 F(  1,      6144) =       4.02
+                                                Prob > F          =     0.0450
+
+------------------------------------------------------------------------------
+             |             Newey-West
+    y_fwd_20 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+   Shock_EPU |   2.88e-07   1.44e-07     2.01   0.045     6.43e-09    5.70e-07
+       _cons |   .0000111   .0000571     0.19   0.846    -.0001008    .0001229
+------------------------------------------------------------------------------
+
+
+. 
+. di "Robustez: EPU en niveles"
+Robustez: EPU en niveles
+
+. foreach k in 1 5 10 {
+  2.     di "Ventana forward: `k' días"
+  3.     newey y_fwd_`k' EPU, lag(`k') force
+  4.     di ""
+  5. }
+Ventana forward: 1 días
+
+Regression with Newey-West standard errors      Number of obs     =      6,165
+maximum lag: 1                                  F(  1,      6163) =       0.01
+                                                Prob > F          =     0.9077
+
+------------------------------------------------------------------------------
+             |             Newey-West
+     y_fwd_1 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+         EPU |  -1.04e-07   8.95e-07    -0.12   0.908    -1.86e-06    1.65e-06
+       _cons |   .0000157   .0001162     0.14   0.893     -.000212    .0002434
+------------------------------------------------------------------------------
+
+Ventana forward: 5 días
+
+Regression with Newey-West standard errors      Number of obs     =      6,161
+maximum lag: 5                                  F(  1,      6159) =       0.29
+                                                Prob > F          =     0.5895
+
+------------------------------------------------------------------------------
+             |             Newey-West
+     y_fwd_5 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+         EPU |  -3.10e-07   5.74e-07    -0.54   0.590    -1.43e-06    8.15e-07
+       _cons |   .0000446    .000084     0.53   0.596    -.0001201    .0002092
+------------------------------------------------------------------------------
+
+Ventana forward: 10 días
+
+Regression with Newey-West standard errors      Number of obs     =      6,156
+maximum lag: 10                                 F(  1,      6154) =       1.41
+                                                Prob > F          =     0.2355
+
+------------------------------------------------------------------------------
+             |             Newey-West
+    y_fwd_10 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+         EPU |  -5.36e-07   4.52e-07    -1.19   0.236    -1.42e-06    3.50e-07
+       _cons |   .0000745   .0000739     1.01   0.314    -.0000704    .0002194
+------------------------------------------------------------------------------
+
+
+. 
+. *ROBUSTEZ ADICIONAL
+. 
+. di ""
+
+
+. di "ROBUSTEZ: FOMC excluyendo Zero Lower Bound"
+ROBUSTEZ: FOMC excluyendo Zero Lower Bound
+
+. di ""
+
+
+. 
+. capture drop zlb
+
+. gen byte zlb = 0
+
+. replace zlb = 1 if fecha >= td(16dec2008) & fecha <= td(16dec2015)
+(1,763 real changes made)
+
+. replace zlb = 1 if fecha >= td(15mar2020) & fecha <= td(16mar2022)
+(506 real changes made)
+
+. 
+. foreach k in 1 5 10 {
+  2.     construir_fwd y_fwd_`k' S `k'
+  3.     
+.     di "Ventana `k' días, excluyendo ZLB"
+  4.     reg y_fwd_`k' Shock_FOMC_orth if es_fomc_scheduled == 1 & zlb == 0, robust
+  5.     di ""
+  6. }
+Ventana 1 días, excluyendo ZLB
+
+Linear regression                               Number of obs     =        107
+                                                F(1, 105)         =       0.09
+                                                Prob > F          =     0.7689
+                                                R-squared         =     0.0011
+                                                Root MSE          =      .0061
+
+---------------------------------------------------------------------------------
+                |               Robust
+        y_fwd_1 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |    .003564   .0120976     0.29   0.769    -.0204234    .0275514
+          _cons |  -.0005845   .0005706    -1.02   0.308    -.0017159     .000547
+---------------------------------------------------------------------------------
+
+Ventana 5 días, excluyendo ZLB
+
+Linear regression                               Number of obs     =        107
+                                                F(1, 105)         =       1.75
+                                                Prob > F          =     0.1886
+                                                R-squared         =     0.0250
+                                                Root MSE          =     .00234
+
+---------------------------------------------------------------------------------
+                |               Robust
+        y_fwd_5 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |   .0067176   .0050767     1.32   0.189    -.0033486    .0167838
+          _cons |   -.000089   .0002238    -0.40   0.692    -.0005328    .0003548
+---------------------------------------------------------------------------------
+
+Ventana 10 días, excluyendo ZLB
+
+Linear regression                               Number of obs     =        107
+                                                F(1, 105)         =       1.98
+                                                Prob > F          =     0.1624
+                                                R-squared         =     0.0216
+                                                Root MSE          =     .00158
+
+---------------------------------------------------------------------------------
+                |               Robust
+       y_fwd_10 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+----------------+----------------------------------------------------------------
+Shock_FOMC_orth |   .0042157   .0029964     1.41   0.162    -.0017256    .0101569
+          _cons |   .0000855   .0001583     0.54   0.590    -.0002283    .0003993
+---------------------------------------------------------------------------------
+
+
+. 
+. di ""
+
+
+. di "ROBUSTEZ: Sub-períodos (pre vs post nov 2022)"
+ROBUSTEZ: Sub-períodos (pre vs post nov 2022)
+
+. di ""
+
+
+. 
+. gen byte post_chatgpt = (fecha >= td(30nov2022))
+
+. 
+. foreach shock in GPR EPU {
+  2.     di "`shock': Pre-ChatGPT"
+  3.     construir_fwd y_fwd_5 S 5
+  4.     if "`shock'" == "GPR" {
+  5.         newey y_fwd_5 Shock_GPR if post_chatgpt == 0, lag(5) force
+  6.     }
+  7.     else {
+  8.         newey y_fwd_5 Shock_EPU if post_chatgpt == 0, lag(5) force
+  9.     }
+ 10.     di ""
+ 11.     
+.     di "`shock': Post-ChatGPT"
+ 12.     if "`shock'" == "GPR" {
+ 13.         newey y_fwd_5 Shock_GPR if post_chatgpt == 1, lag(5) force
+ 14.     }
+ 15.     else {
+ 16.         newey y_fwd_5 Shock_EPU if post_chatgpt == 1, lag(5) force
+ 17.     }
+ 18.     di ""
+ 19. }
+GPR: Pre-ChatGPT
+
+Regression with Newey-West standard errors      Number of obs     =      5,396
+maximum lag: 5                                  F(  1,      5394) =       0.53
+                                                Prob > F          =     0.4677
+
+------------------------------------------------------------------------------
+             |             Newey-West
+     y_fwd_5 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+   Shock_GPR |  -4.80e-07   6.61e-07    -0.73   0.468    -1.78e-06    8.16e-07
+       _cons |   .0000217    .000065     0.33   0.739    -.0001057    .0001491
+------------------------------------------------------------------------------
+
+GPR: Post-ChatGPT
+
+Regression with Newey-West standard errors      Number of obs     =        765
+maximum lag: 5                                  F(  1,       763) =       1.61
+                                                Prob > F          =     0.2045
+
+------------------------------------------------------------------------------
+             |             Newey-West
+     y_fwd_5 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+   Shock_GPR |  -1.21e-06   9.55e-07    -1.27   0.204    -3.09e-06    6.62e-07
+       _cons |  -.0000637   .0001385    -0.46   0.646    -.0003356    .0002082
+------------------------------------------------------------------------------
+
+EPU: Pre-ChatGPT
+
+Regression with Newey-West standard errors      Number of obs     =      5,396
+maximum lag: 5                                  F(  1,      5394) =       0.17
+                                                Prob > F          =     0.6827
+
+------------------------------------------------------------------------------
+             |             Newey-West
+     y_fwd_5 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+   Shock_EPU |  -2.05e-07   5.01e-07    -0.41   0.683    -1.19e-06    7.78e-07
+       _cons |   .0000169   .0000649     0.26   0.795    -.0001105    .0001442
+------------------------------------------------------------------------------
+
+EPU: Post-ChatGPT
+
+Regression with Newey-West standard errors      Number of obs     =        765
+maximum lag: 5                                  F(  1,       763) =       0.40
+                                                Prob > F          =     0.5286
+
+------------------------------------------------------------------------------
+             |             Newey-West
+     y_fwd_5 |      Coef.   Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+   Shock_EPU |   2.65e-07   4.21e-07     0.63   0.529    -5.61e-07    1.09e-06
+       _cons |  -.0000734   .0001391    -0.53   0.598    -.0003466    .0001997
+------------------------------------------------------------------------------
+
+
+. 
+. 
+. log close
+      name:  <unnamed>
+       log:  /Users/benjaminaunins/Desktop/FINAL TESIS/Tesis FINAL M2/Resultados_Regresiones.log
+  log type:  text
+ closed on:  15 Jun 2026, 12:31:43
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
